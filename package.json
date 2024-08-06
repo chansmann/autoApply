@@ -1,0 +1,68 @@
+{
+  "name": "autoApply",
+  "version": "1.0.1",
+  "description": "A simple CAP project.",
+  "repository": "<Add your repository here>",
+  "license": "UNLICENSED",
+  "private": true,
+  "dependencies": {
+    "@azure/msal-node": "^2.12.0",
+    "@cap-js-community/odata-v2-adapter": "^1.13.1",
+    "@hubspot/api-client": "^11.1.0",
+    "@microsoft/microsoft-graph-client": "^3.0.7",
+    "@sap/cds": "^7",
+    "@sap/cds-hana": "^2",
+    "@sap/cds-odata-v2-adapter-proxy": "^1.9.21",
+    "@sap/hana-client": "^2.21.28",
+    "@sap/xssec": "^4.2.1",
+    "axios": "^1.7.3",
+    "isomorphic-fetch": "^3.0.0",
+    "mailparser": "^3.7.1",
+    "node-cron": "^3.0.3",
+    "node-imap": "^0.9.6",
+    "nodemailer": "^6.9.14",
+    "openai": "^4.52.4"
+  },
+  "devDependencies": {
+    "@cap-js/sqlite": "^1",
+    "@sap/cds-dk": "^7",
+    "@sap/eslint-plugin-cds": "^3",
+    "eslint": "^9"
+  },
+  "scripts": {
+    "start": "cds watch --profile hybrid",
+    "start-local": "node server.js"
+  },
+  "cds": {
+    "requires": {
+      "db": {
+        "kind": "hana-cloud",
+        "pool": {
+          "max": 1400,
+          "min": 100
+        }
+      },
+      "[production]": {
+        "db": {
+          "kind": "hana-cloud",
+          "pool": {
+            "max": 1400,
+            "min": 100
+          }
+        }
+      },
+      "[hybrid]": {
+        "db": {
+          "kind": "hana-cloud",
+          "pool": {
+            "max": 1400,
+            "min": 100
+          }
+        }
+      }
+    },
+    "hana": {
+      "deploy-format": "hdbtable"
+    }
+  }
+}

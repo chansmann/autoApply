@@ -1,0 +1,121 @@
+_schema-version: "3.1"
+ID: employeeprofile
+version: 1.0.0
+description: "Verwaltung von CVs der Mitarbeiter"
+parameters:
+  enable-parallel-deployments: true
+  appname: employeeprofile
+  deploy-mode: html5-repo
+build-parameters:
+  before-all:
+    - builder: custom
+      commands:
+        - npm install --production
+        - cds build --production
+modules:
+  - name: employeeprofile-srv
+    type: nodejs
+    path: gen/srv
+    parameters:
+      buildpack: nodejs_buildpack
+      disk-quota: 512M
+      memory: 512M
+    build-parameters:
+      builder: npm-ci
+    provides:
+      - name: srv-api # required by consumers of CAP services (e.g. approuter)
+        properties:
+          srv-url: ${default-url}
+    requires:
+      - name: employeeprofile-auth
+      - name: employeeprofile-db
+ 
+  - name: employeeprofile-approuter
+    type: approuter.nodejs
+    path: router # from cds.env.folders. Consider also cds.env.build.target -> gen/app
+    properties:
+      SESSION_TIMEOUT: 60
+    parameters:
+      disk-quota: 256M
+      memory: 128M
+      routes:
+        - route: https://${default-host}.${default-domain}
+    requires:
+      - name: employeeprofile-html5-repo-runtime
+      - name: employeeprofile-auth
+      - name: srv-api
+        group: destinations
+        properties:
+          name: srv-api # must be used in xs-app.json as well
+          url: ~{srv-url}
+          forwardAuthToken: true
+          timeout: 90000
+    provides:
+      - name: app-api
+        properties:
+          app-protocol: ${protocol}
+          app-uri: ${default-uri}
+    build-parameters:
+      builder: custom
+      commands:
+        - npm install
+ 
+  - name: employeeprofile-app-content
+    type: com.sap.application.content
+    path: .
+    requires:
+      - name: employeeprofile-html5-repo-host
+        parameters:
+          content-target: true
+    build-parameters:
+      build-result: app_resources
+      requires:
+        - artifacts:
+            - employeeprofile.zip
+          name: employeeprofile
+          target-path: app_resources/
+ 
+  - name: employeeprofile
+    type: html5
+    path: app/uimodule
+    build-parameters:
+      build-result: dist
+      builder: custom
+      commands:
+        - npm install
+        - npm run build:cf
+      supported-platforms: []
+resources:
+  - name: employeeprofile-auth
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: xsuaa
+      service-plan: application
+      path: ./xs-security.json
+      config:
+        xsappname: employeeprofile-prod
+        tenant-mode: dedicated
+    requires:
+      - name: app-api
+ 
+  - name: employeeprofile-html5-repo-host
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: html5-apps-repo
+      service-plan: app-host
+      service-key: employeeprofile-html5-repo-host-key
+ 
+  - name: employeeprofile-html5-repo-runtime
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: html5-apps-repo
+      service-plan: app-runtime
+      service-name: html5-apps-repo-rt
+ 
+  - name: employeeprofile-db
+    type: com.sap.xs.hdi-container
+    parameters:
+      service: hana
+      service-plan: hdi-shared
+    properties:
+      hdi-service-name: ${service-name}
