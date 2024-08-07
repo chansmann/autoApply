@@ -6,7 +6,9 @@
       "name": "cds run rr",
       "request": "launch",
       "type": "node-terminal",
-      "skipFiles": ["<node_internals>/**"]
+      "skipFiles": [
+        "<node_internals>/**"
+      ]
     },
     {
       "name": "cds serve",
@@ -14,8 +16,14 @@
       "type": "node",
       "cwd": "${workspaceFolder}",
       "runtimeExecutable": "cds",
-      "args": ["watch", "--with-mocks", "--profile hybrid?"],
-      "skipFiles": ["<node_internals>/**"]
+      "args": [
+        "watch",
+        "--with-mocks",
+        "--profile hybrid?"
+      ],
+      "skipFiles": [
+        "<node_internals>/**"
+      ]
     },
     {
       "name": "Run autoApply-local",
@@ -23,10 +31,15 @@
       "type": "node",
       "cwd": "${workspaceFolder}",
       "runtimeExecutable": "cds",
-      "args": ["serve", "--in-memory?"],
+      "args": [
+        "serve",
+        "--in-memory?"
+      ],
       "console": "internalConsole",
       "internalConsoleOptions": "openOnSessionStart",
-      "skipFiles": ["<node_internals>/**"],
+      "skipFiles": [
+        "<node_internals>/**"
+      ],
       "envFile": "${workspaceFolder}/.env2",
       "env": {
         "NODE_ENV": "development",

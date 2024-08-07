@@ -27,7 +27,7 @@ const getEmployeeProfiles = async () => {
         .columns(
           "project.ID as projectID",
           "project.name as projectname",
-          "project.descriptionLong as description",
+/*           "project.descriptionLong as description", */
           "project.customer.name as customer",
           "project.customer.field.name as field",
           "since",
@@ -57,17 +57,14 @@ const getEmployeeProfiles = async () => {
     }
 
     let empJson = {
-      employee: {
-        surname: employee.surname,
-        prename: employee.prename,
-        role: employee.role,
-        position: employee.position,
-        sap_experience: employee.sap_experience,
-        academic_degree: employee.academic_degree,
-        languages: [],
-        projects: [],
-        skills: []
-      }
+      surname: employee.surname,
+      prename: employee.prename,
+      role: employee.role,
+      sap_experience: employee.sap_experience,
+      academic_degree: employee.academic_degree,
+      languages: [],
+      projects: [],
+      skills: []
     };
 
     for (let i = 0; i < empPro.length; i++) {
@@ -79,8 +76,6 @@ const getEmployeeProfiles = async () => {
         since: element.since,
         until: element.until,
         hasEnd: element.hasEnd,
-        description: element.description,
-        skills: [],
         services: [],
         modules: []
       };
@@ -92,7 +87,7 @@ const getEmployeeProfiles = async () => {
       );
 
       if (proMod && proMod.length > 0) {
-        project.modules.push(...proMod);
+        project.modules.push(...proMod.map(mod => mod.name));
       } else {
         console.log(`No modules found for project ID: ${element.projectID}`);
       }
@@ -104,12 +99,12 @@ const getEmployeeProfiles = async () => {
       );
 
       if (proSer && proSer.length > 0) {
-        project.services.push(...proSer);
+        project.services.push(...proSer.map(ser => ser.name));
       } else {
         console.log(`No services found for project ID: ${element.projectID}`);
       }
 
-      const proSki = await db.run(
+/*       const proSki = await db.run(
         SELECT.from(Project_Skill)
           .columns("skill.name as name", "skill.category.name as category")
           .where({ project_ID: element.projectID })
@@ -119,23 +114,22 @@ const getEmployeeProfiles = async () => {
         project.skills.push(...proSki);
       } else {
         console.log(`No skills found for project ID: ${element.projectID}`);
-      }
+      } */
 
-      empJson.employee.projects.push(project);
+      empJson.projects.push(project);
     }
 
     empSki.map((element) => {
       return {
         name: element.name,
         value: element.value,
-        category: element.category,
         isFocus: element.isFocus,
       };
     }).forEach((element) => {
       if (element.category === "Sprachen") {
-        empJson.employee.languages.push(element);
+        empJson.languages.push(element);
       } else {
-        empJson.employee.skills.push(element);
+        empJson.skills.push(element);
       }
     });
 

@@ -102,7 +102,7 @@ module.exports = cds.service.impl(async function () {
           until: element.until,
           hasEnd: element.hasEnd,
           description: element.description,
-          skills: [],
+/*           skills: [], */
           services: [],
           modules: [],
         };
@@ -131,7 +131,7 @@ module.exports = cds.service.impl(async function () {
           console.log(`No services found for project ID: ${element.projectID}`);
         }
 
-        const proSki = await db.run(
+/*         const proSki = await db.run(
           SELECT.from(Project_Skill)
             .columns("skill.name as name", "skill.category.name as category")
             .where({ project_ID: element.projectID })
@@ -141,7 +141,7 @@ module.exports = cds.service.impl(async function () {
           project.skills.push(...proSki);
         } else {
           console.log(`No skills found for project ID: ${element.projectID}`);
-        }
+        } */
 
         empJson.employee.projects.push(project);
       }
