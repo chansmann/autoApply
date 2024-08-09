@@ -11,7 +11,12 @@ const getEmployeeProfiles = async () => {
   }
 
   // Alle Mitarbeiterprofile abrufen
-  const employees = await db.run(SELECT.from(Employee));
+  const employees = await db.run(SELECT.from(Employee)
+.columns(
+  "*",
+  "position.name as position"
+)    
+);
 
   if (!employees || employees.length === 0) {
     console.log('No employees found');
@@ -45,9 +50,9 @@ const getEmployeeProfiles = async () => {
       SELECT.from(Employee_Skill)
         .columns(
           "skill.name as name",
-          "value",
+          "value as level",
           "skill.category.name as category",
-          "isFocus"
+          "isFocus as coreSkill"
         )
         .where({ employee_ID: employee.ID })
     );
@@ -60,6 +65,7 @@ const getEmployeeProfiles = async () => {
       surname: employee.surname,
       prename: employee.prename,
       role: employee.role,
+      position: employee.position,
       sap_experience: employee.sap_experience,
       academic_degree: employee.academic_degree,
       languages: [],
@@ -85,6 +91,8 @@ const getEmployeeProfiles = async () => {
           .columns("module.name as name")
           .where({ project_ID: element.projectID })
       );
+
+      
 
       if (proMod && proMod.length > 0) {
         project.modules.push(...proMod.map(mod => mod.name));
@@ -119,17 +127,16 @@ const getEmployeeProfiles = async () => {
       empJson.projects.push(project);
     }
 
-    empSki.map((element) => {
-      return {
+    empSki.forEach((element) => {
+      const skill = {
         name: element.name,
-        value: element.value,
-        isFocus: element.isFocus,
+        level: element.level,
+        coreSkill: element.coreSkill,
       };
-    }).forEach((element) => {
       if (element.category === "Sprachen") {
-        empJson.languages.push(element);
+        empJson.languages.push(skill);
       } else {
-        empJson.skills.push(element);
+        empJson.skills.push(skill);
       }
     });
 

@@ -12,16 +12,16 @@
     "@microsoft/microsoft-graph-client": "^3.0.7",
     "@sap/cds": "^7",
     "@sap/cds-hana": "^2",
-    "@sap/cds-odata-v2-adapter-proxy": "^1.9.21",
+    "@sap/cds-odata-v2-adapter-proxy": "^1.9.7",
     "@sap/hana-client": "^2.21.28",
     "@sap/xssec": "^4.2.1",
     "axios": "^1.7.3",
+    "cheerio": "^1.0.0-rc.12",
     "isomorphic-fetch": "^3.0.0",
     "mailparser": "^3.7.1",
     "node-cron": "^3.0.3",
-    "node-imap": "^0.9.6",
-    "nodemailer": "^6.9.14",
-    "openai": "^4.52.4"
+    "openai": "^4.55.0",
+    "zod": "^3.23.8"
   },
   "devDependencies": {
     "@cap-js/sqlite": "^1",
