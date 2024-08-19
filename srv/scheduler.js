@@ -20,6 +20,7 @@ const processJobOffer = async (jobOfferText, originalJobOffer) =>{
     standardizedJobOffer.contact = standardizedJobOffer.contact || originalJobOffer.contact_person || '';
 
     console.log('Best Match:', bestMatch);
+    
     console.log('Standardized Job Offer:', standardizedJobOffer);
 
     // Weiterverarbeitung basierend auf dem Matching-Ergebnis
