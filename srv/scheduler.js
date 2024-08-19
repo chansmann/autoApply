@@ -10,6 +10,44 @@ const { createHubspotDeal } = require("../lib/hubspotService");
 const { getEmployeeProfiles } = require("./hana-service"); // Import der Funktion zum Abrufen der Mitarbeiterprofile
 const { fetchJobOfferFromURL } = require("../lib/webScrapper");
 
+const processJobOffer = async (jobOfferText, originalJobOffer) =>{
+  const result = await rateAndMatchJobOffer(jobOfferText);
+  if (result) {
+    const { bestMatch, standardizedJobOffer } = result;
+
+    // Überprüfen der Firma und Kontaktinformationen
+    standardizedJobOffer.company = standardizedJobOffer.company || originalJobOffer.company || '';
+    standardizedJobOffer.contact = standardizedJobOffer.contact || originalJobOffer.contact_person || '';
+
+    console.log('Best Match:', bestMatch);
+    console.log('Standardized Job Offer:', standardizedJobOffer);
+
+    // Weiterverarbeitung basierend auf dem Matching-Ergebnis
+    if (bestMatch.comparison.overall_match_percentage >= 85) {
+      // Direkt bewerben
+      const coverLetter = await generateCoverLetter(bestMatch.cv, standardizedJobOffer);
+      /* 
+      await createHubspotDeal({
+        dealname: jobRating.subject,
+        amount: 0, 
+        closedate: new Date().toISOString(),
+        dealstage: "711023570",
+        pipeline: "463243228"
+      }); 
+      */
+      // moveEmail(email.id); // Verschieben der Mail in Ordner für Beworben
+    } else if (bestMatch.comparison.overall_match_percentage >= 70) {
+      // Erstmal Anke oder Consultant checken lassen
+      // moveEmail(email.id); // Verschieben der Mail in Ordner für in Klärung
+    }
+
+    return result;
+  } else {
+    console.log('No suitable match found.');
+  }
+  return null;
+};
+
 const rateAndMatchJobOffer = async (jobOfferText) => {
   // Hier können Sie die Logik zur Verarbeitung der E-Mails hinzufügen
 
@@ -60,7 +98,8 @@ module.exports = async () => {
       // Verarbeiten der empfangenen E-Mails
       if (emails.length > 0) {
         console.log(`Fetched ${emails.length} new emails`);
-        let jobDescription;
+
+        //let jobDescription;
         // Hier können Sie die Logik zur Verarbeitung der E-Mails hinzufügen
         for (const email of emails) {
           const classification = await classifyEmail(email.body);
@@ -72,22 +111,37 @@ module.exports = async () => {
             continue;
           }
 
+          let results = []; // Array zum Sammeln der Ergebnisse
           if (classification.ergebnis === 1) {
             // URLs aus der E-Mail extrahieren und verarbeiten
+
+            
             for (const urlObj of classification.urls) {
 
               const jobOffer = await fetchJobOfferFromURL(urlObj.url); // Funktion zum Abrufen des Jobangebots von der URL
-              jobDescription = jobOffer.description;
+              const result = await processJobOffer(jobOffer.description, jobOffer);
+              //const result = await rateAndMatchJobOffer(jobOffer.description);
+              if (result) {
+                results.push(result); // Ergebnis zum Array hinzufügen
+              }
             }
+
+
           } else if (classification.ergebnis === 2) {
             // Jobangebot ohne URL verarbeiten
-            jobDescription = email.body;
+            //const result = await rateAndMatchJobOffer(email.body);
+            const result = await processJobOffer(email.body, {});
+            if (result) {
+              results.push(result);
+            }
           }
 
 
-          const result = await rateAndMatchJobOffer(jobDescription);
+          if (results.length > 0) {
+            // moveEmail(email.id); // Verschieben der Mail ins Archiv
+          }
 
-          if (result) {
+/*           if (result) {
             const { bestMatch, standardizedJobOffer } = result;
             if (standardizedJobOffer.company == "" && jobOffer.company == "") {
 
@@ -107,15 +161,12 @@ module.exports = async () => {
               //Wenn kein contact vorhanden dann soll Vertrieb prüfen? 
             }
 
-
-
-
-
             console.log('Best Match:', bestMatch);
             console.log('Standardized Job Offer:', standardizedJobOffer);
           } else {
             console.log('No suitable match found.');
           }
+          
 
           if (bestMatch.comparison.overall_match_percentage < 70) {
             continue;
@@ -136,13 +187,13 @@ module.exports = async () => {
 
             // Direkt bewerben
 
-            /*            await createHubspotDeal({
+                        await createHubspotDeal({
             dealname: jobRating.subject,
             amount: 0, // Hier können Sie den Betrag dynamisch setzen
             closedate: new Date().toISOString(),
             dealstage: "711023570",
             pipeline: "463243228"
-          }); */
+          }); 
 
             //console.log(`Deal created for job: ${jobRating.subject}`);
 
@@ -155,7 +206,7 @@ module.exports = async () => {
             //moveEmail(email.id) //Verschieben der Mail in Ordner für in Klärung
           }
 
-          //moveEmail(email.id) //Verschieben der Mail ins Archiv
+          //moveEmail(email.id) //Verschieben der Mail ins Archiv */
         }
 
 
