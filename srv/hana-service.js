@@ -12,11 +12,15 @@ const getEmployeeProfiles = async () => {
 
   // Alle Mitarbeiterprofile abrufen
   const employees = await db.run(SELECT.from(Employee)
-.columns(
-  "*",
-  "position.name as position"
-)    
-);
+    .columns(
+      "*",
+      "position.name as position"
+    )
+    .where({ availabilityTime: {
+      "<": 80
+    } 
+    })
+  );
 
   if (!employees || employees.length === 0) {
     console.log('No employees found');
@@ -32,7 +36,7 @@ const getEmployeeProfiles = async () => {
         .columns(
           "project.ID as projectID",
           "project.name as projectname",
-/*           "project.descriptionLong as description", */
+          /*           "project.descriptionLong as description", */
           "project.customer.name as customer",
           "project.customer.field.name as field",
           "since",
@@ -93,7 +97,7 @@ const getEmployeeProfiles = async () => {
           .where({ project_ID: element.projectID })
       );
 
-      
+
 
       if (proMod && proMod.length > 0) {
         project.modules.push(...proMod.map(mod => mod.name));
@@ -113,17 +117,17 @@ const getEmployeeProfiles = async () => {
         console.log(`No services found for project ID: ${element.projectID}`);
       }
 
-/*       const proSki = await db.run(
-        SELECT.from(Project_Skill)
-          .columns("skill.name as name", "skill.category.name as category")
-          .where({ project_ID: element.projectID })
-      );
-
-      if (proSki && proSki.length > 0) {
-        project.skills.push(...proSki);
-      } else {
-        console.log(`No skills found for project ID: ${element.projectID}`);
-      } */
+      /*       const proSki = await db.run(
+              SELECT.from(Project_Skill)
+                .columns("skill.name as name", "skill.category.name as category")
+                .where({ project_ID: element.projectID })
+            );
+      
+            if (proSki && proSki.length > 0) {
+              project.skills.push(...proSki);
+            } else {
+              console.log(`No skills found for project ID: ${element.projectID}`);
+            } */
 
       empJson.projects.push(project);
     }

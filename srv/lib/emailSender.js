@@ -76,6 +76,9 @@ const sendDraftEmail = async (messageId) => {
 const sendEmailWithCV = async (employeeID, recipientEmail, emailSubject, emailContent, jobOfferText) => {
 
   const test_mode = true;
+  if (!test_mode) {
+    jobOfferText = '';
+  }
 
   try {
     // 1. Abrufen des PDFs

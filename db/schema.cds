@@ -10,6 +10,10 @@ entity Employee : managed {
         prename         : String;
         surname         : String;
         role            : String;
+        availabilityTime: Int16 @assert.range : [
+            0,
+            100
+        ] default 80;
         sap_experience  : Date;
         academic_degree : String;
         picture         : Association to one File;

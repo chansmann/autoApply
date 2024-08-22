@@ -1,6 +1,6 @@
 const cds = require('@sap/cds');
-const { getEmails, standardizeJobOffers } = require('../lib/emailReceiver');
-const { sendEmail } = require('../lib/emailSender');
+const { getEmails, standardizeJobOffers } = require('./lib/emailReceiver');
+const { sendEmail } = require('./lib/emailSender');
 
 module.exports = cds.service.impl(async function () {
   this.on('receiveEmails', async () => {
@@ -10,10 +10,6 @@ module.exports = cds.service.impl(async function () {
     return standardizedEmails;
   });
 
-  this.on('sendEmail', async (req) => {
-    const { to, subject, text } = req.data;
-    await sendEmail(to, subject, text);
-    return { message: 'Email sent successfully' };
-  });
+
   
 });

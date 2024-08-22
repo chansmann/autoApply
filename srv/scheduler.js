@@ -4,13 +4,13 @@ const {
   getEmails,
   moveEmail,
   markEmailAsRead
-} = require("../lib/emailReceiver");
-const { sendEmailWithCV } = require("../lib/emailSender");
-const { standardizeJobOffer, compareCVWithJob, classifyEmail, rateJobOffer, generateCoverLetter } = require("../lib/openAIService");
-const { createHubspotDeal, getContactIdByEmail, createHubspotContact } = require("../lib/hubspotService");
+} = require("./lib/emailReceiver");
+const { sendEmailWithCV } = require("./lib/emailSender");
+const { standardizeJobOffer, compareCVWithJob, classifyEmail, rateJobOffer, generateCoverLetter } = require("./lib/openAIService");
+const { createHubspotDeal, getContactIdByEmail, createHubspotContact } = require("./lib/hubspotService");
 const { getEmployeeProfiles } = require("./hana-service"); // Import der Funktion zum Abrufen der Mitarbeiterprofile
-const { fetchJobOfferFromURL } = require("../lib/webScrapper");
-const { getDomainFromCompanyName, getEmailFromNameAndDomain } = require("../lib/hunterIO");
+const { fetchJobOfferFromURL } = require("./lib/webScrapper");
+const { getDomainFromCompanyName, getEmailFromNameAndDomain } = require("./lib/hunterIO");
 
 
 /**

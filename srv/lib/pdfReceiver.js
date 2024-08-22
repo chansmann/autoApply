@@ -6,8 +6,8 @@ const getOAuthToken = async () => {
       const response = await axios.post('https://rcaws.authentication.eu10.hana.ondemand.com/oauth/token', null, {
         params: {
           grant_type: 'client_credentials',
-          client_id: 'sb-employeeprofile-prod!t49349',
-          client_secret: 'YODDhF6N002H0XiLqW11VbYCqR8='
+          client_id: process.env.EMP_CLIENT_ID,
+          client_secret: process.env.EMP_CLIENT_SECRET
       },
       headers: {
           'Content-Type': 'application/x-www-form-urlencoded'
