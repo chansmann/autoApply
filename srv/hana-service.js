@@ -62,6 +62,7 @@ const getEmployeeProfiles = async () => {
     }
 
     let empJson = {
+      employee_ID: employee.ID,
       surname: employee.surname,
       prename: employee.prename,
       role: employee.role,

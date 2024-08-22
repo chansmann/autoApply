@@ -5,11 +5,12 @@ const {
   moveEmail,
   markEmailAsRead
 } = require("../lib/emailReceiver");
-const { sendEmail } = require("../lib/emailSender");
+const { sendEmailWithCV } = require("../lib/emailSender");
 const { standardizeJobOffer, compareCVWithJob, classifyEmail, rateJobOffer, generateCoverLetter } = require("../lib/openAIService");
-const { createHubspotDeal, getContactIdByEmail } = require("../lib/hubspotService");
+const { createHubspotDeal, getContactIdByEmail, createHubspotContact } = require("../lib/hubspotService");
 const { getEmployeeProfiles } = require("./hana-service"); // Import der Funktion zum Abrufen der Mitarbeiterprofile
 const { fetchJobOfferFromURL } = require("../lib/webScrapper");
+const { getDomainFromCompanyName, getEmailFromNameAndDomain } = require("../lib/hunterIO");
 
 
 /**
@@ -33,12 +34,35 @@ const processJobOffer = async (jobOfferText, originalJobOffer) => {
     // falls diese nicht bereits vorhanden sind.
     standardizedJobOffer.company = standardizedJobOffer.company || originalJobOffer.company || '';
     standardizedJobOffer.contact = standardizedJobOffer.contact || originalJobOffer.contact_person || '';
+    standardizedJobOffer.duration = standardizedJobOffer.duration || originalJobOffer.duration || '';
+    standardizedJobOffer.start_date = standardizedJobOffer.start_date || originalJobOffer.start_date || '';
+    standardizedJobOffer.title = originalJobOffer.title || standardizeJobOffer.title || '';
+
+    // Hunter.io Integration, wenn keine E-Mail vorhanden ist, aber Firma und Kontaktperson bekannt sind
+    if (!standardizedJobOffer.contact_email && standardizedJobOffer.company && standardizedJobOffer.contact) {
+      console.log('E-Mail-Adresse fehlt. Versuche, diese über Hunter.io zu ermitteln...');
+
+      // Domain und Mailadresse ermitteln
+      const domain = await getDomainFromCompanyName(standardizedJobOffer.company);
+      if (domain) {
+        const [firstName, lastName] = standardizedJobOffer.contact.split(' ');
+        const email = await getEmailFromNameAndDomain(firstName, lastName, domain);
+        if (email) {
+          standardizedJobOffer.contact_email = email;
+          console.log(`E-Mail-Adresse gefunden: ${email}`);
+        } else {
+          console.log('Konnte keine E-Mail-Adresse über Hunter.io finden.');
+        }
+      }
+    }
 
     console.log('Best Match:', bestMatch);
     console.log('Standardized Job Offer:', standardizedJobOffer);
 
     // Weiterverarbeitung basierend auf dem Matching-Ergebnis
     if (bestMatch.comparison.overall_match_percentage >= 85) {
+
+
       // Wenn das Matching-Ergebnis 85% oder mehr beträgt, wird direkt eine Bewerbung versendet.
       const coverLetter = await generateCoverLetter(bestMatch.cv, standardizedJobOffer);
 
@@ -68,7 +92,7 @@ const processJobOffer = async (jobOfferText, originalJobOffer) => {
         dealname: standardizedJobOffer.title,
         amount: 0,
         closedate: new Date().toISOString(),
-        dealstage: "711023570",
+        dealstage: "711023577",
         pipeline: "463243228",
       }, contactId);
 
@@ -79,14 +103,26 @@ const processJobOffer = async (jobOfferText, originalJobOffer) => {
 
       console.log(`Deal mit der ID ${deal.id} für die Kontakt-ID ${contactId} erstellt.`);
 
+
       // 4. Senden der Bewerbung an den Ansprechpartner der Stelle
-      await sendEmail(
+      await sendEmailWithCV(
+        bestMatch.cv.employeeID,
         standardizedJobOffer.contact_email || 'christian.hansmann@ruffconsult.de',
         standardizedJobOffer.title,
         coverLetter.cover_letter
       );
 
+      
+
+      if(standardizeJobOffer.contact_email){
+      await updateHubspotDealStage(deal.id, "711023577");
       console.log('Bewerbung erfolgreich versendet.');
+      console.log(`Dealstage des Deals mit der ID ${deal.id} wird auf "Mail gesendet" angepasst.`);
+      }
+      else {
+        console.log('Keine Kontakt Mail vorhanden. Bewerbung wird als Entwurf gespeichert.');
+      }
+
 
       // Optional: Verschiebe die E-Mail in den Ordner für beworbene Stellen (auskommentiert)
       // moveEmail(email.id); 
@@ -156,16 +192,22 @@ const rateAndMatchJobOffer = async (jobOfferText) => {
 
 
 module.exports = async () => {
-  //cron.schedule("* * * * *", async () => {
+  //cron.schedule("*/10 * * * *", async () => {
   console.log("Running the email fetch task every 10 minutes");
 
   try {
 
-/*     const coverLetterTest = {
-      "cover_letter": "<html>\n<head>\n<style>\nbody {font-family: Arial, sans-serif;}\n</style>\n</head>\n<body>\n<p>Hallo Herr Schmidt,</p>\n<p>ich stelle Ihnen für die Ausschreibung \"SAP CO Senior Consultant\" Herrn Christian Hansmann vor. Er ist ein erfahrener Consulting Software Engineer mit umfangreicher Expertise im Backend-Bereich, insbesondere mit SAP CO und ABAP.</p>\n<p>Er hat in den letzten Jahren in verschiedenen Projekten erfolgreich innovative Lösungen im Bereich SAP CO und ABAP entwickelt. Hier einige seiner wichtigsten Erfahrungen:</p>\n<ul>\n<li><strong>HYDRO Systems KG:</strong> SAP Betreuung der Finanzbuchhaltung und des Controllings. Hier hat er das Customizing und die Abstimmung mit dem Fachbereich übernommen.</li>\n<li><strong>HAURATON GmbH & Co. KG:</strong> SAP Transaktionentwicklung in ABAP zur Preisverfolgung der Vertriebsangebote. Christian war verantwortlich für die ABAP Softwareentwicklung und die Abstimmung mit dem Fachbereich.</li>\n<li><strong>ProMinent GmbH:</strong> Entwicklung einer Transaktion zum Planen von Fertigungsaufträgen. In diesem Projekt hat er die ABAP Softwareentwicklung übernommen.</li>\n</ul>\n<p>Darüber hinaus hat Herr Hansmann ein starkes Interesse an neuen Technologien und freut sich darauf, diese in seinen Projekten zu integrieren. Sein innovativer Ansatz und seine Bereitschaft, über den Standard hinauszugehen, spiegeln sich in Projekten wie der Entwicklung einer Systemanalyseanwendung für SAP Systeme und dem Einsatz von KI-basierten Chatbots im Design Thinking wider.</p>\n<p>Zusammengefasst erfüllt er die Anforderungen Ihrer Stellenausschreibung wie folgt:</p>\n<ul>\n<li><strong>Erfahrung mit Kostenstellen, Ergebnisrechnung & Produktionskostenerstellung:</strong> Er hat umfangreiche Erfahrung in der Betreuung und Entwicklung von SAP CO Modulen, insbesondere in der Finanzbuchhaltung und im Controlling bei HYDRO Systems KG.</li>\n<li><strong>Customizing vom SAP CO Modul in S/4HANA:</strong> Er hat das Customizing von SAP CO Modulen in mehreren Projekten erfolgreich durchgeführt, wie z.B. bei HYDRO Systems KG.</li>\n<li><strong>Fiori Entwicklung & Customizing (Nice to have):</strong> Er hat Erfahrung in der Entwicklung und Konzeption von Anwendungen in SAP Fiori, wie z.B. bei der Entwicklung einer Anwendung zur Pflege von Mitarbeiterprofilen zur Projektakquise.</li>\n<li><strong>Erfahrung in Chemie / Produktion oder produzierendes Chemieunternehmen:</strong> Er hat Erfahrung im produzierenden Bereich, insbesondere im Maschinenbau und Ingenieurwesen, wie z.B. bei HYDRO Systems KG und ProMinent GmbH.</li>\n<li><strong>Verständnis für Kostenflüsse in Produktionsunternehmen:</strong> Seine Projekte im Bereich Finanzbuchhaltung und Controlling haben ihm ein tiefes Verständnis für Kostenflüsse in Produktionsunternehmen vermittelt.</li>\n</ul>\n<p>Für ein Interview kann er kurzfristig zur Verfügung stehen, seine Verfügbarkeit ist ab dem 01.09.2024, liegt bei 60-80%. Für Rückfragen zu Skills und Stundensatz stehe ich Ihnen gerne zur Verfügung. Ich hoffe Ihnen sagt das Profil zu.</p>\n<p>Viele Grüße<br>Anke Trindler</p>\n</body>\n</html>"
-    }
+    /*     const coverLetterTest = {
+          "cover_letter": "<html>\n<head>\n<style>\nbody {font-family: Arial, sans-serif;}\n</style>\n</head>\n<body>\n<p>Hallo Herr Schmidt,</p>\n<p>ich stelle Ihnen für die Ausschreibung \"SAP CO Senior Consultant\" Herrn Christian Hansmann vor. Er ist ein erfahrener Consulting Software Engineer mit umfangreicher Expertise im Backend-Bereich, insbesondere mit SAP CO und ABAP.</p>\n<p>Er hat in den letzten Jahren in verschiedenen Projekten erfolgreich innovative Lösungen im Bereich SAP CO und ABAP entwickelt. Hier einige seiner wichtigsten Erfahrungen:</p>\n<ul>\n<li><strong>HYDRO Systems KG:</strong> SAP Betreuung der Finanzbuchhaltung und des Controllings. Hier hat er das Customizing und die Abstimmung mit dem Fachbereich übernommen.</li>\n<li><strong>HAURATON GmbH & Co. KG:</strong> SAP Transaktionentwicklung in ABAP zur Preisverfolgung der Vertriebsangebote. Christian war verantwortlich für die ABAP Softwareentwicklung und die Abstimmung mit dem Fachbereich.</li>\n<li><strong>ProMinent GmbH:</strong> Entwicklung einer Transaktion zum Planen von Fertigungsaufträgen. In diesem Projekt hat er die ABAP Softwareentwicklung übernommen.</li>\n</ul>\n<p>Darüber hinaus hat Herr Hansmann ein starkes Interesse an neuen Technologien und freut sich darauf, diese in seinen Projekten zu integrieren. Sein innovativer Ansatz und seine Bereitschaft, über den Standard hinauszugehen, spiegeln sich in Projekten wie der Entwicklung einer Systemanalyseanwendung für SAP Systeme und dem Einsatz von KI-basierten Chatbots im Design Thinking wider.</p>\n<p>Zusammengefasst erfüllt er die Anforderungen Ihrer Stellenausschreibung wie folgt:</p>\n<ul>\n<li><strong>Erfahrung mit Kostenstellen, Ergebnisrechnung & Produktionskostenerstellung:</strong> Er hat umfangreiche Erfahrung in der Betreuung und Entwicklung von SAP CO Modulen, insbesondere in der Finanzbuchhaltung und im Controlling bei HYDRO Systems KG.</li>\n<li><strong>Customizing vom SAP CO Modul in S/4HANA:</strong> Er hat das Customizing von SAP CO Modulen in mehreren Projekten erfolgreich durchgeführt, wie z.B. bei HYDRO Systems KG.</li>\n<li><strong>Fiori Entwicklung & Customizing (Nice to have):</strong> Er hat Erfahrung in der Entwicklung und Konzeption von Anwendungen in SAP Fiori, wie z.B. bei der Entwicklung einer Anwendung zur Pflege von Mitarbeiterprofilen zur Projektakquise.</li>\n<li><strong>Erfahrung in Chemie / Produktion oder produzierendes Chemieunternehmen:</strong> Er hat Erfahrung im produzierenden Bereich, insbesondere im Maschinenbau und Ingenieurwesen, wie z.B. bei HYDRO Systems KG und ProMinent GmbH.</li>\n<li><strong>Verständnis für Kostenflüsse in Produktionsunternehmen:</strong> Seine Projekte im Bereich Finanzbuchhaltung und Controlling haben ihm ein tiefes Verständnis für Kostenflüsse in Produktionsunternehmen vermittelt.</li>\n</ul>\n<p>Für ein Interview kann er kurzfristig zur Verfügung stehen, seine Verfügbarkeit ist ab dem 01.09.2024, liegt bei 60-80%. Für Rückfragen zu Skills und Stundensatz stehe ich Ihnen gerne zur Verfügung. Ich hoffe Ihnen sagt das Profil zu.</p>\n<p>Viele Grüße<br>Anke Trindler</p>\n</body>\n</html>"
+        }
+    
+        await sendEmailWithCV(
+          'ab50b313-238b-41d5-b2f3-cf481e2bef90',
+          'christian@d-hansmann.de',
+          'Test Subject with Attachment',
+          coverLetterTest.cover_letter
+        ); */
 
-    await sendEmail('christian@d-hansmann.de', 'Test Subject', coverLetterTest.cover_letter); */
     const emails = await getEmails();
 
     // Verarbeiten der empfangenen E-Mails
@@ -180,7 +222,8 @@ module.exports = async () => {
         // Überprüfen der Klassifizierung
         if (classification.ergebnis === 3) {
           // Keine Jobausschreibung, zur nächsten E-Mail übergehen
-          //moveEmail(email.id) //Verschieben der Mail in Ordner für nicht relevante
+          await markEmailAsRead(email.id);
+          moveEmail(email.id) //Verschieben der Mail in Ordner für nicht relevante
           continue;
         }
 
