@@ -109,7 +109,8 @@ const processJobOffer = async (jobOfferText, originalJobOffer) => {
         bestMatch.cv.employeeID,
         standardizedJobOffer.contact_email || 'christian.hansmann@ruffconsult.de',
         standardizedJobOffer.title,
-        coverLetter.cover_letter
+        coverLetter.cover_letter,
+        jobOfferText
       );
 
       
@@ -197,7 +198,7 @@ module.exports = async () => {
 
   try {
 
-    /*     const coverLetterTest = {
+        /* const coverLetterTest = {
           "cover_letter": "<html>\n<head>\n<style>\nbody {font-family: Arial, sans-serif;}\n</style>\n</head>\n<body>\n<p>Hallo Herr Schmidt,</p>\n<p>ich stelle Ihnen für die Ausschreibung \"SAP CO Senior Consultant\" Herrn Christian Hansmann vor. Er ist ein erfahrener Consulting Software Engineer mit umfangreicher Expertise im Backend-Bereich, insbesondere mit SAP CO und ABAP.</p>\n<p>Er hat in den letzten Jahren in verschiedenen Projekten erfolgreich innovative Lösungen im Bereich SAP CO und ABAP entwickelt. Hier einige seiner wichtigsten Erfahrungen:</p>\n<ul>\n<li><strong>HYDRO Systems KG:</strong> SAP Betreuung der Finanzbuchhaltung und des Controllings. Hier hat er das Customizing und die Abstimmung mit dem Fachbereich übernommen.</li>\n<li><strong>HAURATON GmbH & Co. KG:</strong> SAP Transaktionentwicklung in ABAP zur Preisverfolgung der Vertriebsangebote. Christian war verantwortlich für die ABAP Softwareentwicklung und die Abstimmung mit dem Fachbereich.</li>\n<li><strong>ProMinent GmbH:</strong> Entwicklung einer Transaktion zum Planen von Fertigungsaufträgen. In diesem Projekt hat er die ABAP Softwareentwicklung übernommen.</li>\n</ul>\n<p>Darüber hinaus hat Herr Hansmann ein starkes Interesse an neuen Technologien und freut sich darauf, diese in seinen Projekten zu integrieren. Sein innovativer Ansatz und seine Bereitschaft, über den Standard hinauszugehen, spiegeln sich in Projekten wie der Entwicklung einer Systemanalyseanwendung für SAP Systeme und dem Einsatz von KI-basierten Chatbots im Design Thinking wider.</p>\n<p>Zusammengefasst erfüllt er die Anforderungen Ihrer Stellenausschreibung wie folgt:</p>\n<ul>\n<li><strong>Erfahrung mit Kostenstellen, Ergebnisrechnung & Produktionskostenerstellung:</strong> Er hat umfangreiche Erfahrung in der Betreuung und Entwicklung von SAP CO Modulen, insbesondere in der Finanzbuchhaltung und im Controlling bei HYDRO Systems KG.</li>\n<li><strong>Customizing vom SAP CO Modul in S/4HANA:</strong> Er hat das Customizing von SAP CO Modulen in mehreren Projekten erfolgreich durchgeführt, wie z.B. bei HYDRO Systems KG.</li>\n<li><strong>Fiori Entwicklung & Customizing (Nice to have):</strong> Er hat Erfahrung in der Entwicklung und Konzeption von Anwendungen in SAP Fiori, wie z.B. bei der Entwicklung einer Anwendung zur Pflege von Mitarbeiterprofilen zur Projektakquise.</li>\n<li><strong>Erfahrung in Chemie / Produktion oder produzierendes Chemieunternehmen:</strong> Er hat Erfahrung im produzierenden Bereich, insbesondere im Maschinenbau und Ingenieurwesen, wie z.B. bei HYDRO Systems KG und ProMinent GmbH.</li>\n<li><strong>Verständnis für Kostenflüsse in Produktionsunternehmen:</strong> Seine Projekte im Bereich Finanzbuchhaltung und Controlling haben ihm ein tiefes Verständnis für Kostenflüsse in Produktionsunternehmen vermittelt.</li>\n</ul>\n<p>Für ein Interview kann er kurzfristig zur Verfügung stehen, seine Verfügbarkeit ist ab dem 01.09.2024, liegt bei 60-80%. Für Rückfragen zu Skills und Stundensatz stehe ich Ihnen gerne zur Verfügung. Ich hoffe Ihnen sagt das Profil zu.</p>\n<p>Viele Grüße<br>Anke Trindler</p>\n</body>\n</html>"
         }
     
