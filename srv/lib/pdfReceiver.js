@@ -3,6 +3,9 @@ const axios = require('axios');
 // Funktion zum Abrufen des OAuth2-Tokens
 const getOAuthToken = async () => {
   try {
+      console.log(`Client ID: ${process.env.EMP_CLIENT_ID}`);
+      console.log(`Client Secret: ${process.env.EMP_CLIENT_SECRET}`);
+
       const response = await axios.post('https://rcaws.authentication.eu10.hana.ondemand.com/oauth/token', null, {
         params: {
           grant_type: 'client_credentials',

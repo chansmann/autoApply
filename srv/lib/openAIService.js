@@ -93,7 +93,7 @@ const standardizeJobOffer = async (jobOfferText) => {
       ],
       model: "gpt-4o-2024-08-06",
       response_format: zodResponseFormat(jobOfferSchema, "job_offer"),
-      max_tokens: 1500,
+      max_tokens: 2024,
       temperature: 0.2,
     });
 
@@ -175,7 +175,7 @@ const classifyEmail = async (emailText) => {
       { role: "user", content: emailText }
     ],
     model: "gpt-4o-2024-08-06",
-    max_tokens: 2000,
+    max_tokens: 3000,
     temperature: 0.2,
     response_format: zodResponseFormat(emailClassificationSchema, "email_classification"),
   });

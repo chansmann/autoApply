@@ -1,0 +1,32 @@
+image: node:18.16.0
+pipelines:
+  branches:
+    main:
+      - step:
+          name: Test stage
+          caches:
+            - node
+          script:
+            - echo "This will be a future teststage"
+      - step:
+          name: Deploy to testing environment
+          deployment: Test # Test environment
+          caches:
+            - node
+          script:
+            - npm i
+            - npm install -g @sap/cds-dk@^7.0.0
+            - wget -q -O - https://packages.cloudfoundry.org/debian/cli.cloudfoundry.org.key | apt-key add -
+            - echo "deb https://packages.cloudfoundry.org/debian stable main" | tee /etc/apt/sources.list.d/cloudfoundry-cli.list
+            - wget https://github.com/SAP/cloud-mta-build-tool/releases/download/v1.2.27/cloud-mta-build-tool_1.2.27_Linux_amd64.tar.gz
+            - tar xvzf cloud-mta-build-tool_1.2.27_Linux_amd64.tar.gz
+            - export PATH=$PATH:$(pwd)
+            - export PATH=$PATH:$(npm bin -g)
+            - apt-get update
+            - apt-get install cf8-cli
+            - cf install-plugin -f https://github.com/cloudfoundry-incubator/multiapps-cli-plugin/releases/latest/download/multiapps-plugin.linux64
+            - cf login -a https://api.cf.eu10.hana.ondemand.com -u $USER_NAME -p $USER_PWD -o $ORG_NAME -s $SPACE_NAME
+            - mbt build -t gen
+            - cf deploy .\gen\auto-apply_1.0.0.mtar
+            - cf bind-service auto-apply-srv employeeprofile-auth
+            - cf bind-service auto-apply-srv employeeprofile-db

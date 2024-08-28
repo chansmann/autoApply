@@ -127,4 +127,4 @@ const createHubspotContact = async ({ email, firstName, lastName }) => {
   }
 };
 
-module.exports = { createHubspotDeal, getContactIdByEmail, createHubspotContact };
+module.exports = { createHubspotDeal, getContactIdByEmail, createHubspotContact, updateHubspotDealStage };

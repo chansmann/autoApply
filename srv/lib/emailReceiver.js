@@ -22,7 +22,7 @@ const getEmails = async () => {
     )
     .filter('isRead eq false')
     .select('subject,from,receivedDateTime,body')
-    .top(1)
+    .top(10)
     .get();
 
 

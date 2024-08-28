@@ -3,7 +3,7 @@ require('isomorphic-fetch');
 const { getAccessToken } = require('./auth');
 const { getConsultantPDF } = require('./pdfReceiver');
 
-const createDraftEmailWithAttachment = async (to, subject, htmlContent, pdfBase64, fileName, jobOfferText = '') => {
+const createDraftEmailWithAttachment = async (to, subject, htmlContent, pdfBase64, fileName, jobOfferText = '', job_match_percentage) => {
   const accessToken = await getAccessToken();
 
   const client = Client.init({
@@ -14,8 +14,9 @@ const createDraftEmailWithAttachment = async (to, subject, htmlContent, pdfBase6
 
     // Füge den Jobangebotstext an, wenn er vorhanden ist, und trenne mit drei Leerzeilen
     if (jobOfferText) {
-      htmlContent += '<br><br><br>' + jobOfferText.replace(/\n/g, '<br>');
+      htmlContent += '<br><br><br>' + jobOfferText.replace(/\n/g, '<br>') + '<br>Für diese Ausschreibung wurde eine Übereinstimmung ermittelt von: ' + job_match_percentage + '%';
     }
+
 
   const message = {
     subject: subject,
@@ -40,7 +41,7 @@ const createDraftEmailWithAttachment = async (to, subject, htmlContent, pdfBase6
     replyTo: [
       {
         emailAddress: {
-          address: 'christian.hansmann@ruffconsult.de'
+          address: 'anke.trindler@ruffconsult.de'
         }
       }
     ],
@@ -73,10 +74,10 @@ const sendDraftEmail = async (messageId) => {
   console.log('Email sent successfully');
 };
 
-const sendEmailWithCV = async (employeeID, recipientEmail, emailSubject, emailContent, jobOfferText) => {
+const sendEmailWithCV = async (employeeID, recipientEmail, emailSubject, emailContent, jobOfferText, send, job_match_percentage) => {
 
   const test_mode = true;
-  if (!test_mode) {
+  if (!test_mode && send) {
     jobOfferText = '';
   }
 
@@ -88,11 +89,11 @@ const sendEmailWithCV = async (employeeID, recipientEmail, emailSubject, emailCo
     const fileName = `Projektprofil_${new Date().toISOString().split('T')[0]}`;
 
     // 3. Draft mit Anhang erstellen
-    const draftId = await createDraftEmailWithAttachment(recipientEmail, emailSubject, emailContent, pdfBase64, fileName, jobOfferText);
+    const draftId = await createDraftEmailWithAttachment(recipientEmail, emailSubject, emailContent, pdfBase64, fileName, jobOfferText, job_match_percentage);
     
-    if (recipientEmail != 'christian.hansmann@ruffconsult.de') {
+    if (recipientEmail != 'anke.trindler@ruffconsult.de') {
       // 4. Versenden der Mail
-      if (!test_mode) {
+      if (!test_mode && send) {
         await sendDraftEmail(draftId);
       }
     }
