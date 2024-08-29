@@ -15,12 +15,18 @@ File or Folder | Purpose
 
 ## Next Steps
 
-- Run `./scripts/renew_cf_token.sh` to login to cloudfoundry. 
+- Run `./scripts/renew_cf_token.sh` to login to cloudfoundry.
 
 - Open a new terminal and run `cds watch`
 - (in VS Code simply choose _**Terminal** > Run Task > cds watch_)
 - Start adding content, for example, a [db/schema.cds](db/schema.cds).
 
+## Deoployment
+- mbt build -t gen
+- cf deploy ./gen/auto-apply_1.0.0.mtar
+- cf bind-service auto-apply-srv employeeprofile-db
+- cf bind-service auto-apply-srv employeeprofile-auth
+- cf restart auto-apply-srv
 
 ## Learn More
 

@@ -2,6 +2,7 @@ const cds = require('@sap/cds');
 
 
 const getEmployeeProfiles = async () => {
+
   const db = await cds.connect.to('db'); // Verbindung zur Datenbank herstellen
   const { Employee, Employee_Project, Employee_Skill, Project, Project_Module, Project_Service, Project_Skill } = db.entities; // Reflektierte Definitionen abrufen
 

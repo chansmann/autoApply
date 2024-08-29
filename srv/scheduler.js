@@ -98,7 +98,7 @@ const processJobOffer = async (jobOfferText, originalJobOffer) => {
     console.log('Standardized Job Offer:', standardizedJobOffer);
 
     // Weiterverarbeitung basierend auf dem Matching-Ergebnis
-    if (bestMatch.comparison.overall_match_percentage >= 70) {
+    if (bestMatch.comparison.overall_match_percentage >= 75) {
       let send = false;
       if (bestMatch.comparison.overall_match_percentage >= 85) {
         send = true;
@@ -195,12 +195,16 @@ const rateAndMatchJobOffer = async (jobOfferText) => {
   // Überprüft, ob das Jobangebot die Mindestanforderungen erfüllt (mindestens 70% Übereinstimmung)
   if (jobRating.job_match_percentage >= 70) {
     // Standardisiert das Jobangebot für den weiteren Abgleich
+    console.log(`Standardize Job offer...`);
     const standardizedJobOffer = await standardizeJobOffer(jobOfferText);
 
+
     // Ruft die Profile der Mitarbeiter ab, um sie mit dem Jobangebot zu vergleichen
+    console.log(`Get CVs from db...`);
     const cvs = await getEmployeeProfiles();
 
     // Vergleicht das standardisierte Jobangebot mit jedem Mitarbeiterprofil und sammelt die Ergebnisse
+    console.log(`Compare CVs with Job offer...`);
     const comparisonResults = await Promise.all(cvs.map(async (cv) => {
       const comparison = await compareCVWithJob(cv, standardizedJobOffer);
       return {
@@ -210,6 +214,7 @@ const rateAndMatchJobOffer = async (jobOfferText) => {
     }));
 
     // Ermittelt das beste Matching-Ergebnis (den Kandidaten mit der höchsten Übereinstimmung)
+    console.log(`Calculate best match...`);
     const bestMatch = comparisonResults.reduce((best, current) => {
       return current.comparison.overall_match_percentage > best.comparison.overall_match_percentage ? current : best;
     }, { comparison: { overall_match_percentage: 0 } });
