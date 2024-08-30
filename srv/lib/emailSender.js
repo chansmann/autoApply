@@ -90,6 +90,8 @@ const sendEmailWithCV = async (employeeID, recipientEmail, emailSubject, emailCo
 
     // 3. Draft mit Anhang erstellen
     const draftId = await createDraftEmailWithAttachment(recipientEmail, emailSubject, emailContent, pdfBase64, fileName, jobOfferText, job_match_percentage);
+
+    pdfBase64 = null;
     
     if (recipientEmail != 'anke.trindler@ruffconsult.de') {
       // 4. Versenden der Mail

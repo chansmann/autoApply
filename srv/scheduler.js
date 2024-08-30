@@ -161,16 +161,29 @@ const processJobOffer = async (jobOfferText, originalJobOffer) => {
         await updateHubspotDealStage(deal.id, "711023577");
         console.log('Bewerbung erfolgreich versendet.');
         console.log(`Dealstage des Deals mit der ID ${deal.id} wird auf "Mail gesendet" angepasst.`);
-      } else {
+      }
+      else {
         console.log('Keine Kontakt Mail vorhanden. Bewerbung wird als Entwurf gespeichert.');
       }
-
+      // Setze die Variablen auf null, um Speicher freizugeben
+      contactId = null;
+      deal = null;
+      coverLetter = null;
     }
+
+    // Setze die Variablen auf null, um Speicher freizugeben
+    bestMatch = null;
+    standardizedJobOffer = null;
+    result = null;
 
     return result;
   } else {
     console.log('No suitable match found.');
   }
+  // Setze Variablen auf null, wenn kein passendes Ergebnis gefunden wurde
+  jobOfferText = null;
+  originalJobOffer = null;
+
   return null;
 };
 
@@ -219,6 +232,11 @@ const rateAndMatchJobOffer = async (jobOfferText) => {
       return current.comparison.overall_match_percentage > best.comparison.overall_match_percentage ? current : best;
     }, { comparison: { overall_match_percentage: 0 } });
 
+    // Setze Variablen auf null, um Speicher freizugeben
+    jobRating = null;
+    cvs = null;
+    comparisonResults = null;
+
     // Gibt das beste Matching-Ergebnis und das standardisierte Jobangebot zurück
     return { bestMatch, standardizedJobOffer };
 
@@ -228,6 +246,9 @@ const rateAndMatchJobOffer = async (jobOfferText) => {
       `Job did not meet the threshold with a score of ${jobRating.job_match_percentage}%`
     );
   }
+
+  // Setze Variablen auf null, um Speicher freizugeben
+  jobRating = null;
 
   return null; // Gibt null zurück, wenn das Jobangebot die Bewertungsanforderungen nicht erfüllt
 };
@@ -288,6 +309,8 @@ module.exports = async () => {
               if (result) {
                 results.push(result); // Ergebnis zum Array hinzufügen
               }
+              // Setze Variablen auf null, um Speicher freizugeben
+              jobOffer = null;
             }
 
 
@@ -304,7 +327,7 @@ module.exports = async () => {
               if (urlObj.url.includes('freelancermap.de')) {
                 // Hier den Link zum Posteingang und den Betreff der E-Mail verwenden
                 let successfullyProcessed = false; // Variable, um den Erfolg der Verarbeitung zu verfolgen
-              
+
                 try {
                   const jobOffer = await fetchMessageFromFreelancermap(urlObj.url, email.subject);
                   const result = await processJobOffer(jobOffer.description, jobOffer);
@@ -312,10 +335,12 @@ module.exports = async () => {
                     results.push(result);
                     successfullyProcessed = true; // Setze die Variable auf true, wenn erfolgreich
                   }
+                  // Setze Variablen auf null, um Speicher freizugeben
+                  jobOffer = null;
                 } catch (error) {
                   console.error("Error scraping message from freelancermap.de:", error);
                 }
-              
+
                 // Führe den Fallback nur aus, wenn die ursprüngliche Verarbeitung nicht erfolgreich war
                 if (!successfullyProcessed) {
                   const jobOffer = {
@@ -326,9 +351,11 @@ module.exports = async () => {
                   if (result) {
                     results.push(result);
                   }
+                  // Setze Variablen auf null, um Speicher freizugeben
+                  jobOffer = null;
                 }
               }
-               else {
+              else {
 
                 const jobOffer = {
                   title: cleanSubject,
@@ -338,6 +365,8 @@ module.exports = async () => {
                 if (result) {
                   results.push(result);
                 }
+                // Setze Variablen auf null, um Speicher freizugeben
+                jobOffer = null;
               }
             }
           }
@@ -347,7 +376,8 @@ module.exports = async () => {
           }
           await markEmailAsRead(email.id);
           moveEmail(email.id); // Verschieben der Mail ins Archiv
-
+          // Setze Variablen auf null, um Speicher freizugeben
+          results = null;
         }
 
 
