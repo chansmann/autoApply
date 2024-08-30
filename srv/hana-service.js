@@ -151,7 +151,7 @@ const getEmployeeProfiles = async () => {
 
   // JSON für alle Mitarbeiter generieren
   const employeeProfiles = await Promise.all(employees.map(employee => generateEmployeeJSON(employee)));
-  console.log('Employee profiles fetched:', employeeProfiles);
+  console.log('Employee profiles fetched!');
   return employeeProfiles;
 };
 

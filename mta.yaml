@@ -1,6 +1,6 @@
 _schema-version: "3.1"
 ID: auto-apply
-version: 1.0.0
+version: 1.1.0
 description: "Automatisches Bewerben auf Projektausschreibungen auf Basis der CVs der Mitarbeiter"
 parameters:
   enable-parallel-deployments: true

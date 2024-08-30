@@ -60,7 +60,7 @@ const processJobOffer = async (jobOfferText, originalJobOffer) => {
   // Bewertet das Jobangebot und gleicht es mit Kandidatenprofilen ab
   const result = await rateAndMatchJobOffer(jobOfferText);
 
-  
+
 
   // Wenn ein passendes Ergebnis gefunden wurde
   if (result) {
@@ -292,16 +292,6 @@ module.exports = async () => {
 
 
           } else if (classification.ergebnis === 2) {
-            // Jobangebot ohne URL verarbeiten
-            /*for (const urlObj of classification.urls) {
-             if (urlObj.url.includes('freelancermap.de')) {
-               // Hier den Link zum Posteingang und den Betreff der E-Mail verwenden
-               const jobOffer = await fetchMessageFromFreelancermap(urlObj.url, email.subject);
-               const result = await processJobOffer(jobOffer.description, jobOffer);
-               if (result) {
-                 results.push(result);
-               }
-             } else { */
             let cleanSubject = email.subject.replace(/^WG:\s*/i, '').trim();
             if (isDuplicateJobTitle(cleanSubject)) {
               console.log(`Jobtitel "${cleanSubject}" wurde bereits verarbeitet. Überspringe diesen Job.`);
@@ -309,16 +299,47 @@ module.exports = async () => {
               moveEmail(email.id); // Verschieben der Mail ins Archiv
               continue;
             }
-            const jobOffer = {
-              title : cleanSubject,
-              description : email.body,
-            };
-            const result = await processJobOffer(jobOffer.description, jobOffer);
-            if (result) {
-              results.push(result);
+            // Jobangebot ohne URL verarbeiten
+            for (const urlObj of classification.urls) {
+              if (urlObj.url.includes('freelancermap.de')) {
+                // Hier den Link zum Posteingang und den Betreff der E-Mail verwenden
+                let successfullyProcessed = false; // Variable, um den Erfolg der Verarbeitung zu verfolgen
+              
+                try {
+                  const jobOffer = await fetchMessageFromFreelancermap(urlObj.url, email.subject);
+                  const result = await processJobOffer(jobOffer.description, jobOffer);
+                  if (result) {
+                    results.push(result);
+                    successfullyProcessed = true; // Setze die Variable auf true, wenn erfolgreich
+                  }
+                } catch (error) {
+                  console.error("Error scraping message from freelancermap.de:", error);
+                }
+              
+                // Führe den Fallback nur aus, wenn die ursprüngliche Verarbeitung nicht erfolgreich war
+                if (!successfullyProcessed) {
+                  const jobOffer = {
+                    title: cleanSubject,
+                    description: email.body,
+                  };
+                  const result = await processJobOffer(jobOffer.description, jobOffer);
+                  if (result) {
+                    results.push(result);
+                  }
+                }
+              }
+               else {
+
+                const jobOffer = {
+                  title: cleanSubject,
+                  description: email.body,
+                };
+                const result = await processJobOffer(jobOffer.description, jobOffer);
+                if (result) {
+                  results.push(result);
+                }
+              }
             }
-            //}
-            //}
           }
 
           if (results.length = 0) {

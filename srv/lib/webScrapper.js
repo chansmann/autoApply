@@ -1,6 +1,13 @@
 const axios = require('axios');
 const cheerio = require('cheerio');
-const puppeteer = require('puppeteer');
+//const puppeteer = require('puppeteer');
+const tough = require('tough-cookie');
+const { wrapper } = require('axios-cookiejar-support');
+const { Cookie } = require('tough-cookie');
+
+// Cookie-Jar erstellen
+const cookieJar = new tough.CookieJar();
+const client = wrapper(axios.create({ jar: cookieJar }));
 
 const fetchJobOfferFromFreelancermap = async (url) => {
   try {
@@ -50,66 +57,15 @@ const fetchJobOfferFromFreelancermap = async (url) => {
   }
 };
 
-const fetchMessageFromFreelancermap = async (inboxUrl, subject) => {
-  const browser = await puppeteer.launch({ headless: true }); // Setze headless auf false für Debugging
-  const page = await browser.newPage();
-
-  try {
-    // Gehe zur Seite mit dem Inbox-Token
-    await page.goto(inboxUrl, { waitUntil: 'networkidle2' });
-
-    // Suchen und Klicken auf die Nachricht mit dem passenden Betreff
-    const cleanSubject = subject.replace(/^WG:\s*/i, '').trim();
-    await page.evaluate((cleanSubject) => {
-      const messageElements = document.querySelectorAll('.subject.table-layout-only a.text-truncate');
-      for (let element of messageElements) {
-        if (element.textContent.trim() === cleanSubject) {
-          element.click();
-          break;
-        }
-      }
-    }, cleanSubject);
-
-    // Warten bis die Nachrichtenseite geladen ist
-    await page.waitForSelector('#messageView', { visible: true });
-
-    // Extrahiere relevante Informationen
-    const messageData = await page.evaluate(() => {
-      const contactName = document.querySelector('#messageView .message-contact-data td:contains("Name")')?.nextElementSibling.textContent.trim() || '';
-      const contactCompany = document.querySelector('#messageView .message-contact-data td:contains("Firma")')?.nextElementSibling.textContent.trim() || '';
-      const messageBody = document.querySelector('#messageView .message-body')?.textContent.trim() || '';
-      const projectTitle = document.querySelector('#messageView .message-subject')?.textContent.trim() || '';
-      const contactEmail = document.querySelector('#messageView .message-contact-data td:contains("E-Mail")')?.nextElementSibling.textContent.trim() || '';
-      const contactPhone = document.querySelector('#messageView .message-contact-data td:contains("Telefon")')?.nextElementSibling.textContent.trim() || '';
-
-      return {
-        title: projectTitle,
-        description: messageBody,
-        company: contactCompany,
-        contact_person: contactName,
-        contact_email: contactEmail,
-        contact_phone: contactPhone,
-        start_date: "",
-        duration: "",
-        location: ""
-      };
-    });
-
-    await browser.close();
-    return messageData;
-
-  } catch (error) {
-    console.error('Error fetching message from Freelancermap:', error.message);
-    await browser.close();
-    throw new Error('Fehler beim Abrufen der Nachricht von Freelancermap');
-  }
-};
 
 // Neue Funktion zum Abrufen der Nachricht aus dem Freelancermap-Posteingang
-const fetchMessageFromFreelancermap2 = async (url, subject) => {
+const fetchMessageFromFreelancermap = async (url, subject) => {
   try {
-    const { data } = await axios.get(url);
-    const $ = cheerio.load(data);
+    //const { data } = await axios.get(url);
+    const response = await client.get(url);
+    //const cookie = response.headers["set-cookie"][0].split(';')[0]
+
+    const $ = cheerio.load(response.data);
 
     // Bereinige den Betreff, um das "WG: " Präfix zu entfernen und trimme unnötige Leerzeichen
     let cleanSubject = subject.replace(/^WG:\s*/i, '').trim();
@@ -118,15 +74,15 @@ const fetchMessageFromFreelancermap2 = async (url, subject) => {
     // Suche das Div-Element, das die Nachricht mit dem spezifischen Betreff enthält, nur in der `table-layout-only` Ansicht
     const messageDiv = $('#inbox-message-container .message').filter((i, el) => {
       let messageSubject = $(el).find('.subject.table-layout-only a.text-truncate').text().trim();
-      
+
       // Entferne doppelte Vorkommen desselben Texts
       messageSubject = messageSubject.split('\n').map(part => part.trim()).join(' ');
       messageSubject = messageSubject.replace(/\s+/g, ' ').trim(); // Entferne alle Arten von Leerzeichen und Zeilenumbrüche
 
       // Debugging-Ausgabe für Vergleichszwecke
-/*       console.log('Gefundener Betreff:', messageSubject); // Ausgabe des gefundenen Betreffs
-      console.log('Bereinigter Betreff:', cleanSubject); // Ausgabe des bereinigten Betreffs
-      console.log('Übereinstimmung:', messageSubject === cleanSubject); // Überprüfung der Übereinstimmung */
+      /*       console.log('Gefundener Betreff:', messageSubject); // Ausgabe des gefundenen Betreffs
+            console.log('Bereinigter Betreff:', cleanSubject); // Ausgabe des bereinigten Betreffs
+            console.log('Übereinstimmung:', messageSubject === cleanSubject); // Überprüfung der Übereinstimmung */
 
       return messageSubject === cleanSubject;
     });
@@ -142,28 +98,34 @@ const fetchMessageFromFreelancermap2 = async (url, subject) => {
       throw new Error('Kein gültiger Nachrichtenlink gefunden.');
     }
 
-    const messagePage = await axios.get(`https://www.freelancermap.de${messageUrl}`);
+    /* const messagePage = await client.get(`https://www.freelancermap.de${messageUrl}`, {
+      headers: {
+        'Cookie': cookie
+      }
+    }); */
+    const messagePage = await client.get(`https://www.freelancermap.de${messageUrl}`);
+
     const $$ = cheerio.load(messagePage.data);
 
-   // Kombinierte Methode zur Extraktion von Informationen
-   const contactName = $$('#messageView .message-contact-data td:contains("Name")').next().text().trim() ||
-   $$('#messageView .name a').text().split('/')[0].trim();
+    // Kombinierte Methode zur Extraktion von Informationen
+    const contactName = $$('#messageView .message-contact-data td:contains("Name")').next().text().trim() ||
+      $$('#messageView .name a').text().split('/')[0].trim();
 
-const contactCompany = $$('#messageView .message-contact-data td:contains("Firma")').next().text().trim() ||
+    const contactCompany = $$('#messageView .message-contact-data td:contains("Firma")').next().text().trim() ||
       $$('#messageView .name a').text().split('/')[1].trim();
 
-const messageBody = $$('#messageView .message-body').text().trim(); // Text des Jobangebots
-const projectTitle = $$('#messageView .message-subject').text().trim(); // Betreff / Titel des Projekts
+    const messageBody = $$('#messageView .message-body').text().trim(); // Text des Jobangebots
+    const projectTitle = $$('#messageView .message-subject').text().trim(); // Betreff / Titel des Projekts
 
-const contactEmail = $$('#messageView .message-contact-data td:contains("E-Mail")').next().text().trim();
+    const contactEmail = $$('#messageView .message-contact-data td:contains("E-Mail")').next().text().trim();
 
 
     // Strukturierte Rückgabe der Informationen
     return {
       title: projectTitle,
-      start_date: startDate,
-      duration,
-      location,
+      start_date: '',
+      duration: '',
+      location: '',
       description: messageBody,
       company: contactCompany,
       contact_person: contactName,
@@ -175,7 +137,7 @@ const contactEmail = $$('#messageView .message-contact-data td:contains("E-Mail"
   }
 };
 
-const fetchJobOfferFromFreelanceDe = async (jobUrl, username, password) => {
+/* const fetchJobOfferFromFreelanceDe = async (jobUrl, username, password) => {
   const browser = await puppeteer.launch({ headless: true });
   const page = await browser.newPage();
 
@@ -210,7 +172,7 @@ const fetchJobOfferFromFreelanceDe = async (jobUrl, username, password) => {
 
   await browser.close();
   return jobOffer;
-};
+}; */
 
 const fetchJobOfferFromURL = async (url) => {
   if (url.includes('freelancermap.de')) {

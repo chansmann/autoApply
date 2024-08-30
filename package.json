@@ -1,6 +1,6 @@
 {
   "name": "autoApply",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "A simple CAP project.",
   "repository": "<Add your repository here>",
   "license": "UNLICENSED",
@@ -15,13 +15,15 @@
     "@sap/cds-odata-v2-adapter-proxy": "^1.9.7",
     "@sap/hana-client": "^2.21.28",
     "@sap/xssec": "^4.2.1",
-    "axios": "^1.7.3",
+    "axios": "^1.7.5",
+    "axios-cookiejar-support": "^5.0.2",
     "cheerio": "^1.0.0-rc.12",
     "isomorphic-fetch": "^3.0.0",
     "mailparser": "^3.7.1",
     "node-cron": "^3.0.3",
     "openai": "^4.55.0",
     "puppeteer": "^23.2.0",
+    "tough-cookie": "^4.1.4",
     "zod": "^3.23.8"
   },
   "devDependencies": {

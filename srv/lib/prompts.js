@@ -1658,10 +1658,12 @@ const getPrompt = (name) => {
       prompt: `Klassifiziere ob es sich bei der Mail um einen der folgenden Fälle handelt.
 
     Fall 1: Jobausschreibung/en mit einer/mehreren relevanten URLs zu Jobausschreibungen
-    Fall 2: Jobausschreibung ohne relevante URL
+    Fall 2: Jobausschreibung ohne relevante URL aber mit Link zum Posteingang
     Fall 3: Sonstige (keine Jobausschreibung)
     
     Extrahiere außerdem bei Fall 1 alle URLs, die zu einer Stellenausschreibung führen.
+    Extrahiere außerdem bei Fall 2 ggf. die URL zum Posteinang, welche folgendem Muster folgt:
+    "https://www.freelancermap.de/posteingang.html?utm_source=Systemmail&utm_medium=E-Mail&utm_campaign=30&context=pobox&token=nmK0FQ6rzdaYtxO9bPjlCN2AHwZabrMkqf20sYIZ"
     
     Für die Erkennung von relevanten URLs stelle ich dir Beispiele für die unterschiedlichen Webseiten bereit:
     
