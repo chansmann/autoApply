@@ -24,9 +24,9 @@ File or Folder | Purpose
 ## Deoployment
 - mbt build -t gen
 - cf deploy ./gen/auto-apply_1.1.0.mtar
-- cf bind-service auto-apply-srv employeeprofile-db
 - cf bind-service auto-apply-srv employeeprofile-auth
-- cf restart auto-apply-srv
+- cf bind-service auto-apply-srv employeeprofile-db
+- cf restage auto-apply-srv
 
 ## Learn More
 

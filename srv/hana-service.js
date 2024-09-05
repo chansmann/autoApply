@@ -47,10 +47,6 @@ const getEmployeeProfiles = async () => {
         .where({ employee_ID: employee.ID })
     );
 
-    if (!empPro || empPro.length === 0) {
-      console.log(`No projects found for employee ID: ${employee.ID}`);
-    }
-
     const empSki = await db.run(
       SELECT.from(Employee_Skill)
         .columns(
@@ -61,10 +57,6 @@ const getEmployeeProfiles = async () => {
         )
         .where({ employee_ID: employee.ID })
     );
-
-    if (!empSki || empSki.length === 0) {
-      console.log(`No skills found for employee ID: ${employee.ID}`);
-    }
 
     let empJson = {
       employee_ID: employee.ID,
@@ -102,8 +94,6 @@ const getEmployeeProfiles = async () => {
 
       if (proMod && proMod.length > 0) {
         project.modules.push(...proMod.map(mod => mod.name));
-      } else {
-        console.log(`No modules found for project ID: ${element.projectID}`);
       }
 
       const proSer = await db.run(
@@ -114,8 +104,6 @@ const getEmployeeProfiles = async () => {
 
       if (proSer && proSer.length > 0) {
         project.services.push(...proSer.map(ser => ser.name));
-      } else {
-        console.log(`No services found for project ID: ${element.projectID}`);
       }
 
       /*       const proSki = await db.run(

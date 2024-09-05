@@ -18,6 +18,8 @@
     "axios": "^1.7.5",
     "axios-cookiejar-support": "^5.0.2",
     "cheerio": "^1.0.0-rc.12",
+    "crypto": "^1.0.1",
+    "express": "^4.19.2",
     "isomorphic-fetch": "^3.0.0",
     "mailparser": "^3.7.1",
     "node-cron": "^3.0.3",

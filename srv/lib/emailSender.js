@@ -83,7 +83,7 @@ const sendEmailWithCV = async (employeeID, recipientEmail, emailSubject, emailCo
 
   try {
     // 1. Abrufen des PDFs
-    const pdfBase64 = await getConsultantPDF(employeeID);
+    let pdfBase64 = await getConsultantPDF(employeeID);
 
     // 2. Erstellen des Dateinamens
     const fileName = `Projektprofil_${new Date().toISOString().split('T')[0]}`;
