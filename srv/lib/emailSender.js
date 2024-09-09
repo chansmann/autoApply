@@ -76,7 +76,7 @@ const sendDraftEmail = async (messageId) => {
 
 const sendEmailWithCV = async (employeeID, recipientEmail, emailSubject, emailContent, jobOfferText, send, job_match_percentage) => {
 
-  const test_mode = true;
+  const test_mode = false; //Wenn Test mode true ist werden die Mails nicht automatisch versendet sondern als Entwurf gespeichert
   if (!test_mode && send) {
     jobOfferText = '';
   }

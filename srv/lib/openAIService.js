@@ -69,6 +69,7 @@ const standardizeJobOffer = async (jobOfferText) => {
     location: z.string(),
     description: z.string(),
     area: z.string(),
+    contact_email: z.string().optional(),
     languages: z.array(z.object({
       name: z.string(),
       value: z.number().optional()
@@ -81,8 +82,7 @@ const standardizeJobOffer = async (jobOfferText) => {
     tasks: z.array(z.object({
       name: z.string(),
       category: z.string().optional()
-    })),
-    contact_email: z.string().optional()
+    }))
   });
 
   try {

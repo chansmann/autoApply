@@ -2,7 +2,7 @@ const hubspot = require('@hubspot/api-client');
 const hubspotClient = new hubspot.Client({ "accessToken": process.env.HUBSPOT_API_KEY });
 
 /**
- * Erstellt einen HubSpot Deal und assoziiert ihn mit einem Kontakt.
+ * Erstellt einen HubSpot Deal und assoziiert ihn mit zwei Kontakten und einer Unternehmens-ID.
  *
  * @param {Object} params - Die Parameter für den Deal.
  * @param {string} params.dealname - Der Name des Deals.
@@ -10,11 +10,13 @@ const hubspotClient = new hubspot.Client({ "accessToken": process.env.HUBSPOT_AP
  * @param {string} params.closedate - Das Abschlussdatum des Deals (ISO-Format).
  * @param {string} params.dealstage - Die Phase des Deals in der Pipeline.
  * @param {string} params.pipeline - Die Pipeline-ID.
- * @param {string} contactId - Die ID des Kontakts, mit dem der Deal assoziiert werden soll.
+ * @param {string} contactId - Die ID des Ansprechpartners (erster Kontakt).
+ * @param {string} consultantId - Die ID des zugeordneten Consultants (zweiter Kontakt).
+ * @param {string} companyId - Die ID des zugeordneten Unternehmens.
  * 
  * @returns {Object} - Die API-Antwort von HubSpot.
  */
-const createHubspotDeal = async ({ dealname, amount, closedate, dealstage, pipeline }, contactId) => {
+const createHubspotDeal = async ({ dealname, amount, closedate, dealstage, pipeline }, contactId = "", consultantId = "", companyId = "") => {
   const properties = {
     amount: amount.toString(),
     closedate: closedate,
@@ -23,24 +25,59 @@ const createHubspotDeal = async ({ dealname, amount, closedate, dealstage, pipel
     pipeline: pipeline
   };
 
-  // Die Kontakt-ID als Assoziation hinzufügen
-  const SimplePublicObjectInputForCreate = {
-    associations: [
-      {
-        to: {
-          id: contactId,
-          type: 'contact'
-        },
-        types: [
-          {
-            associationCategory: 'HUBSPOT_DEFINED',
-            associationTypeId: 3 // 3 ist der Standard-Associations-Typ für Deals und Kontakte in HubSpot
-          }
-        ]
-      }
-    ],
+  // Erstellen der Assoziationen
+  let SimplePublicObjectInputForCreate = {
+    associations: [],
     properties
   };
+
+  // Assoziiere den Ansprechpartner (Contact ID)
+  if (contactId) {
+    SimplePublicObjectInputForCreate.associations.push({
+      to: {
+        id: contactId,
+        type: 'contact'
+      },
+      types: [
+        {
+          associationCategory: 'HUBSPOT_DEFINED',
+          associationTypeId: 3 // 3 ist der Standard-Associations-Typ für Deals und Kontakte in HubSpot
+        }
+      ]
+    });
+  }
+
+  // Assoziiere den Consultant (Consultant ID)
+  if (consultantId) {
+    SimplePublicObjectInputForCreate.associations.push({
+      to: {
+        id: consultantId,
+        type: 'contact'
+      },
+      types: [
+        {
+          associationCategory: 'USER_DEFINED',
+          associationTypeId: 5 // Benutzerdefinierter Association-Typ "Angebotener Kollege"
+        }
+      ]
+    });
+  }
+
+  // Assoziiere das Unternehmen (Company ID)
+  if (companyId) {
+    SimplePublicObjectInputForCreate.associations.push({
+      to: {
+        id: companyId,
+        type: 'company'
+      },
+      types: [
+        {
+          associationCategory: 'USER_DEFINED',
+          associationTypeId: 1 // Benutzerdefinierter Association-Typ "Projektvermittler"
+        }
+      ]
+    });
+  }
 
   try {
     const apiResponse = await hubspotClient.crm.deals.basicApi.create(SimplePublicObjectInputForCreate);
@@ -72,6 +109,72 @@ const updateHubspotDealStage = async (dealId, dealstage) => {
 };
 
 /**
+ * Erstellt ein Unternehmen (Company) in HubSpot basierend auf der Domain.
+ *
+ * @param {string} domain - Die Domain des Unternehmens (z.B. 'sap.de').
+ * @param {string} companyName - Der Name des Unternehmens.
+ * 
+ * @returns {string|null} - Die ID des erstellten Unternehmens oder null, wenn ein Fehler auftritt.
+ */
+const createHubspotCompany = async ({ domain, name }) => {
+  const properties = {
+    domain: domain,
+    name: name
+  };
+
+  try {
+    const apiResponse = await hubspotClient.crm.companies.basicApi.create({ properties });
+    console.log(`Unternehmen ${name} mit der Domain ${domain} wurde erfolgreich erstellt.`);
+    return apiResponse.id;
+  } catch (error) {
+    console.error('Fehler beim Erstellen des Unternehmens:', error);
+    return null;
+  }
+};
+
+/**
+ * Ruft die Unternehmens-ID (Company ID) basierend auf einer Domain ab.
+ *
+ * @param {string} companyDomain - Die Domain des Unternehmens (z.B. "sap.com").
+ * 
+ * @returns {string|null} - Die Unternehmens-ID oder null, wenn kein Unternehmen gefunden wurde.
+ */
+const getCompanyIdByDomain = async (companyDomain) => {
+  try {
+    const searchBody = {
+      filterGroups: [
+        {
+          filters: [
+            {
+              propertyName: "domain",
+              operator: "EQ",
+              value: companyDomain
+            }
+          ]
+        }
+      ],
+      properties: ["domain"]
+    };
+
+    const apiResponse = await hubspotClient.crm.companies.searchApi.doSearch(searchBody);
+
+    // Überprüfen, ob Unternehmen gefunden wurden
+    if (apiResponse && apiResponse.results && apiResponse.results.length > 0) {
+      const companyId = apiResponse.results[0].id;
+      console.log(`Unternehmen mit der Domain ${companyDomain} gefunden: ${companyId}`);
+      return companyId;
+    } else {
+      console.log(`Kein Unternehmen mit der Domain ${companyDomain} gefunden.`);
+      return null;
+    }
+  } catch (error) {
+    console.error('Fehler beim Abrufen der Unternehmens-ID:', error);
+    return null;
+  }
+};
+
+
+/**
  * Findet die Kontakt-ID basierend auf einer gegebenen E-Mail-Adresse.
  *
  * @param {string} email - Die E-Mail-Adresse des Kontakts.
@@ -96,7 +199,7 @@ const getContactIdByEmail = async (email) => {
     };
 
     const apiResponse = await hubspotClient.crm.contacts.searchApi.doSearch(searchBody);
-    
+
     // Überprüfen, ob Kontakte gefunden wurden
     if (apiResponse && apiResponse.results && apiResponse.results.length > 0) {
       const contactId = apiResponse.results[0].id;
@@ -127,4 +230,4 @@ const createHubspotContact = async ({ email, firstName, lastName }) => {
   }
 };
 
-module.exports = { createHubspotDeal, getContactIdByEmail, createHubspotContact, updateHubspotDealStage };
+module.exports = { createHubspotDeal, getContactIdByEmail, createHubspotContact, updateHubspotDealStage, createHubspotCompany, getCompanyIdByDomain };

@@ -5,9 +5,7 @@ const tough = require('tough-cookie');
 const { wrapper } = require('axios-cookiejar-support');
 const { Cookie } = require('tough-cookie');
 
-// Cookie-Jar erstellen
-const cookieJar = new tough.CookieJar();
-const client = wrapper(axios.create({ jar: cookieJar }));
+
 
 const fetchJobOfferFromFreelancermap = async (url) => {
   try {
@@ -105,7 +103,7 @@ const fetchMessageFromFreelancermap = async (url, subject, testing = false) => {
   else {
     try {
       //const { data } = await axios.get(url);
-      const response = await client.get(url);
+      const response = await axios.get(url);
       const cookie = response.headers["set-cookie"][0].split(';')[0]
 
       const $ = cheerio.load(response.data);
@@ -141,7 +139,7 @@ const fetchMessageFromFreelancermap = async (url, subject, testing = false) => {
         throw new Error('Kein gültiger Nachrichtenlink gefunden.');
       }
 
-      const messagePage = await client.get(`https://www.freelancermap.de${messageUrl}`, {
+      const messagePage = await axios.get(`https://www.freelancermap.de${messageUrl}`, {
         headers: {
           'Cookie': cookie
         }
@@ -180,7 +178,7 @@ const fetchMessageFromFreelancermap = async (url, subject, testing = false) => {
     }
   }
 };
-
+//Funktioniert nicht weil pupeeter eine chrome extension für node braucht die in der Umgebung der BTP nicht verfügbar ist => Mit axios kann aber wie bei fetchMessageFromFreelancermap das Token durchgereicht werden
 /* const fetchJobOfferFromFreelanceDe = async (jobUrl, username, password) => {
   const browser = await puppeteer.launch({ headless: true });
   const page = await browser.newPage();

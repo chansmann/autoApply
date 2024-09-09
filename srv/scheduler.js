@@ -7,7 +7,7 @@ const {
 } = require("./lib/emailReceiver");
 const { sendEmailWithCV } = require("./lib/emailSender");
 const { standardizeJobOffer, compareCVWithJob, classifyEmail, rateJobOffer, generateCoverLetter } = require("./lib/openAIService");
-const { createHubspotDeal, getContactIdByEmail, createHubspotContact, updateHubspotDealStage } = require("./lib/hubspotService");
+const { createHubspotDeal, getContactIdByEmail, createHubspotContact, updateHubspotDealStage, createHubspotCompany, getCompanyIdByDomain } = require("./lib/hubspotService");
 const { getEmployeeProfiles } = require("./hana-service"); // Import der Funktion zum Abrufen der Mitarbeiterprofile
 const { fetchJobOfferFromURL, fetchMessageFromFreelancermap } = require("./lib/webScrapper");
 const { getDomainFromCompanyName, getEmailFromNameAndDomain } = require("./lib/hunterIO");
@@ -15,7 +15,7 @@ const crypto = require('crypto'); // Für die Erstellung eines Hashes
 
 // Liste zur Speicherung der Hashes von Jobtiteln
 let recentJobHashes = [];
-let titleLock = false;
+
 
 
 /**
@@ -42,17 +42,11 @@ const generateHash = (title) => {
  * @param {string} title - Der Titel des Jobangebots.
  * @returns {boolean} - True, wenn der Hash des Titels bereits vorhanden ist; ansonsten False.
  */
-const isDuplicateJobTitle = async (title) => {
-  // Warten, bis der Lock freigegeben wird
-  while (titleLock) {
-    await new Promise(resolve => setTimeout(resolve, 10));
-  }
-  titleLock = true;
+const isDuplicateJobTitle = (title) => {
 
   const hash = generateHash(title);
 
   if (recentJobHashes.includes(hash)) {
-    titleLock = false;
     return true;
   }
 
@@ -64,7 +58,6 @@ const isDuplicateJobTitle = async (title) => {
     recentJobHashes.shift();
   }
 
-  titleLock = false;
   return false;
 };
 
@@ -98,7 +91,6 @@ const processJobOffer = async (jobOfferText, originalJobOffer, testing = false) 
       duration: standardizedJobOffer.duration || originalJobOffer.duration || '',
       start_date: standardizedJobOffer.start_date || originalJobOffer.start_date || '',
       title: originalJobOffer.title || standardizedJobOffer.title || '',
-      contact_email: standardizedJobOffer.contact_email || originalJobOffer.contact_email || ''
     };
 
     // Hunter.io Integration, wenn keine E-Mail vorhanden ist
@@ -116,8 +108,13 @@ const processJobOffer = async (jobOfferText, originalJobOffer, testing = false) 
           console.log(`E-Mail-Adresse gefunden: ${email}`);
         } else {
           console.log('Konnte keine E-Mail-Adresse über Hunter.io finden.');
+          standardizedJobOffer.contact_email = originalJobOffer.contact_email || '';
         }
       }
+    }
+    let domain = standardizedJobOffer.contact_email ? standardizedJobOffer.contact_email.split('@')[1].trim() : '';
+    if (!domain) {
+      domain = originalJobOffer.contact_email ? originalJobOffer.contact_email.split('@')[1].trim() : '';
     }
 
     console.log(`Best Match is ${bestMatch.cv.prename} with a match percentage of ${bestMatch.comparison.overall_match_percentage}%.`);
@@ -129,6 +126,24 @@ const processJobOffer = async (jobOfferText, originalJobOffer, testing = false) 
 
       const coverLetter = await generateCoverLetter(bestMatch.cv, standardizedJobOffer);
       let contactId = standardizedJobOffer.contact_email ? await getContactIdByEmail(standardizedJobOffer.contact_email) : null;
+      let companyId = domain ? await getCompanyIdByDomain(domain) : '';
+
+      if (!companyId && domain && !testing) {
+        console.log(`Lege Company ${domain} an...`);
+        companyId = await createHubspotCompany({
+          domain: domain,
+          name: standardizedJobOffer.company || domain.split('.')[0].trim() 
+        });
+            
+
+        if (!companyId) {
+          console.error(`Fehler beim Erstellen eines neuen Unternehmens für die Domain ${domain}.`);
+          return;
+        }
+        console.log(`Neues Unternehmen mit der ID ${contactId} für die Domain ${domain} erstellt.`);
+      }
+      const consultantMail = `${bestMatch.cv.prename.toLowerCase()}.${bestMatch.cv.surname.toLowerCase()}@ruffconsult.de`;
+      const consultantID = await getContactIdByEmail(consultantMail);
 
       if (!contactId && standardizedJobOffer.contact_email && !testing) {
         console.log(`Kein Kontakt mit der E-Mail ${standardizedJobOffer.contact_email} gefunden.`);
@@ -145,21 +160,29 @@ const processJobOffer = async (jobOfferText, originalJobOffer, testing = false) 
         console.log(`Neuer Kontakt mit der ID ${contactId} für die E-Mail ${standardizedJobOffer.contact_email} erstellt.`);
       }
 
-      let deal;
-      if (contactId) {
+      let deal; 
+      if (contactId) { //Mailadresse vorhanden
         deal = await createHubspotDeal({
           dealname: standardizedJobOffer.title,
           amount: 0,
           closedate: new Date().toISOString(),
           dealstage: "711023577",
           pipeline: "463243228",
-        }, contactId);
+        }, contactId, consultantID, companyId);
 
-        if (!deal) {
-          console.error(`Fehler beim Erstellen des Deals für die Kontakt-ID ${contactId}.`);
-          return;
-        }
+      } else { //Keine Mailadresse vorhanden
+        deal = await createHubspotDeal({
+          dealname: standardizedJobOffer.title,
+          amount: 0,
+          closedate: new Date().toISOString(),
+          dealstage: "773484238",
+          pipeline: "463243228",
+        }, "");
+      }
 
+      if (!deal) {
+        console.error(`Fehler beim Erstellen des Deals für die Kontakt-ID ${contactId}.`);
+      } else {
         console.log(`Deal mit der ID ${deal.id} für die Kontakt-ID ${contactId} erstellt.`);
       }
 
@@ -179,6 +202,7 @@ const processJobOffer = async (jobOfferText, originalJobOffer, testing = false) 
         console.log(`Dealstage des Deals mit der ID ${deal.id} wird auf "Mail gesendet" angepasst.`);
       } else {
         console.log('Keine Kontakt Mail vorhanden. Bewerbung wird als Entwurf gespeichert.');
+        console.log(`Dealstage des Deals mit der ID ${deal.id} wird auf "Keine Kontaktdaten" angepasst.`);
       }
     } else {
       console.log(`Best match could not meet the threshold with a match percentage of: ${bestMatch.comparison.overall_match_percentage}`);
@@ -247,88 +271,30 @@ const rateAndMatchJobOffer = async (jobOfferText) => {
 module.exports = {
 
   init() {
-    cron.schedule("*/10 * * * *", async () => {
+    cron.schedule("*/5 * * * *", async () => {
       console.log("Running the email fetch task every 10 minutes");
 
       try {
         const emails = await getEmails();
 
-        processMails(emails);
+        await processMails(emails);
       } catch (error) {
         console.error("Error fetching emails:", error);
       }
     });
 
   },
-
-
-  async processMails(emails, testing = false) {
-
-
-    try {
-
-
-      if (emails.length > 0) {
-        console.log(`Fetched ${emails.length} new emails`);
-        for (const email of emails) {
-          const classification = await classifyEmail(email.body);
-
-          if (classification.ergebnis === 3) {
-            console.log(`Keine relevante Mail.`);
-            if (!testing) {
-              await markEmailAsRead(email.id);
-              await moveEmail(email.id);
-            }
-            continue;
-          }
-
-          const results = []; // Array zum Sammeln der Ergebnisse
-
-          if (classification.ergebnis === 1) { //Mail enthält mehrere Jobangebote
-            await processUrls(classification.urls, results);
-          } else if (classification.ergebnis === 2) { //Mail ist eine Nachricht mit einem Jobangebot
-            const cleanSubject = email.subject.replace(/^WG:\s*/i, '').trim();
-
-            const isDuplicate = await isDuplicateJobTitle(cleanSubject);
-            if (isDuplicate) {
-              console.log(`Jobtitel "${cleanSubject}" wurde bereits verarbeitet. Überspringe diesen Job.`);
-              if (!testing) {
-                await markEmailAsRead(email.id);
-                await moveEmail(email.id);
-              }
-              continue;
-            }
-
-            await processEmailWithoutUrl(email, classification.urls, cleanSubject, results, testing);
-          }
-
-          if (results.length === 0) {
-            console.log("Mail's jobs couldn't meet the threshold or are not relevant.");
-          }
-
-          if (!testing) {
-            await markEmailAsRead(email.id);
-            await moveEmail(email.id);
-          }
-        }
-      } else {
-        console.log("No new emails");
-      }
-    } catch (error) {
-
-    }
-
-  }
+  processMails
 };
 
 /**
  * Prozessiert URLs und fügt Ergebnisse zum results Array hinzu.
  */
-async function processUrls(urls, results) {
+async function processUrls(urls, results, testing = false) {
   for (const urlObj of urls) {
     const jobOffer = await fetchJobOfferFromURL(urlObj.url);
     // Verwende await, um sicherzustellen, dass die Duplikatsprüfung korrekt funktioniert
-    const isDuplicate = await isDuplicateJobTitle(jobOffer.title);
+    const isDuplicate = isDuplicateJobTitle(jobOffer.title);
 
     if (isDuplicate) {
       console.log(`Jobtitel "${jobOffer.title}" wurde bereits verarbeitet. Überspringe diesen Job.`);
@@ -341,38 +307,105 @@ async function processUrls(urls, results) {
   }
 }
 
-/**
- * Prozessiert eine E-Mail ohne URL und fügt Ergebnisse zum results Array hinzu.
- */
-async function processEmailWithoutUrl(email, urls, cleanSubject, results, testing = false) {
-  for (const urlObj of urls) {
-    if (urlObj.url.includes('freelancermap.de')) {
-      let successfullyProcessed = false;
-      try {
-        const jobOffer = await fetchMessageFromFreelancermap(urlObj.url, email.subject, testing);
-        const result = await processJobOffer(jobOffer.description, jobOffer, testing);
-        if (jobOffer) {
-          successfullyProcessed = true;
+async function processMails(emails, testing = false) {
+
+
+  try {
+
+
+    if (emails.length > 0) {
+      console.log(`Fetched ${emails.length} new emails`);
+      for (const email of emails) {
+        const classification = await classifyEmail(email.body);
+
+        if (classification.ergebnis === 3) {
+          console.log(`Keine relevante Mail.`);
+          if (!testing) {
+            await markEmailAsRead(email.id);
+            await moveEmail(email.id);
+          }
+          continue;
         }
-        if (result) {
-          results.push(result);
+
+        const results = []; // Array zum Sammeln der Ergebnisse
+
+        if (classification.ergebnis === 1) { //Mail enthält mehrere Jobangebote
+          await processUrls(classification.urls, results, testing);
+        } else if (classification.ergebnis === 2) { //Mail ist eine Nachricht mit einem Jobangebot
+          const cleanSubject = email.subject.replace(/^WG:\s*/i, '').trim();
+
+          const isDuplicate = isDuplicateJobTitle(cleanSubject);
+          if (isDuplicate) {
+            console.log(`Jobtitel "${cleanSubject}" wurde bereits verarbeitet. Überspringe diesen Job.`);
+            if (!testing) {
+              await markEmailAsRead(email.id);
+              await moveEmail(email.id);
+            }
+            continue;
+          }
+
+          await processEmailWithoutUrl(email, classification.urls, cleanSubject, results, testing);
         }
-      } catch (error) {
-        console.error("Error scraping message from freelancermap.de:", error);
-      }
-      if (!successfullyProcessed) {
-        const jobOffer = { title: cleanSubject, description: email.body };
-        const result = await processJobOffer(jobOffer.description, jobOffer, testing);
-        if (result) {
-          results.push(result);
+
+        if (results.length === 0) {
+          console.log("Mail's jobs couldn't meet the threshold or are not relevant.");
+        }
+
+        if (!testing) {
+          await markEmailAsRead(email.id);
+          await moveEmail(email.id);
         }
       }
     } else {
-      const jobOffer = { title: cleanSubject, description: email.body };
-      const result = await processJobOffer(jobOffer.description, jobOffer, testing);
-      if (result) {
-        results.push(result);
+      console.log("No new emails");
+    }
+  } catch (error) {
+
+  }
+
+}
+
+/**
+ * Prozessiert eine E-Mail ohne URL und fügt Ergebnisse zum results Array hinzu.
+ * 
+ * @param {object} email - Die E-Mail, die verarbeitet werden soll.
+ * @param {array} urls - Die URL-Liste, die mit der E-Mail verknüpft ist.
+ * @param {string} cleanSubject - Der bereinigte Betreff der E-Mail.
+ * @param {array} results - Das Ergebnis-Array, in das die Resultate gepusht werden.
+ * @param {boolean} [testing=false] - Optionaler Parameter für den Testmodus.
+ */
+async function processEmailWithoutUrl(email, urls = {}, cleanSubject, results, testing = false) {
+  const processJobAndPushResult = async (jobOffer) => {
+    const result = await processJobOffer(jobOffer.description, jobOffer, testing);
+    if (result) {
+      results.push(result);
+    }
+  };
+
+  if (urls.length > 0) {
+    for (const urlObj of urls) {
+      let jobOffer;
+
+      if (urlObj.url.includes('freelancermap.de')) {
+        try {
+          jobOffer = await fetchMessageFromFreelancermap(urlObj.url, email.subject, testing);
+          if (jobOffer) {
+            await processJobAndPushResult(jobOffer);
+          } else {
+            throw new Error("Freelancermap jobOffer not found");
+          }
+        } catch (error) {
+          console.error("Error scraping message from freelancermap.de:", error);
+          jobOffer = { title: cleanSubject, description: email.body };
+          await processJobAndPushResult(jobOffer);
+        }
+      } else {
+        jobOffer = { title: cleanSubject, description: email.body };
+        await processJobAndPushResult(jobOffer);
       }
     }
+  } else {
+    const jobOffer = { title: cleanSubject, description: email.body };
+    await processJobAndPushResult(jobOffer);
   }
 }
