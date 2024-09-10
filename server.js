@@ -18,9 +18,9 @@ cds.on('bootstrap', app => {
 
     // Route zum Befüllen der Testdaten
     expressApp.get('/testdata', (req, res) => {
-      const testDataPath = path.join(__dirname, './testdata/duplicates.json'); // Pfad zur Datei duplicates.json
+      const testDataPath = path.join(__dirname, './testdata/freelancede.json'); // Pfad zur Datei freelancede.json
 
-      // Versuche, die Datei duplicates.json zu laden
+      // Versuche, die Datei freelancede.json zu laden
       fs.readFile(testDataPath, 'utf8', (err, data) => {
         if (err) {
           console.error('Fehler beim Lesen der Testdaten:', err);
