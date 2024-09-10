@@ -1,10 +1,5 @@
 const axios = require('axios');
 const cheerio = require('cheerio');
-//const puppeteer = require('puppeteer');
-const tough = require('tough-cookie');
-const { wrapper } = require('axios-cookiejar-support');
-const { Cookie } = require('tough-cookie');
-
 
 
 const fetchJobOfferFromFreelancermap = async (url) => {

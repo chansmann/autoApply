@@ -166,7 +166,7 @@ const processJobOffer = async (jobOfferText, originalJobOffer, testing = false) 
           dealname: standardizedJobOffer.title,
           amount: 0,
           closedate: new Date().toISOString(),
-          dealstage: "711023577",
+          dealstage: "711023570",
           pipeline: "463243228",
         }, contactId, consultantID, companyId);
 
@@ -177,13 +177,13 @@ const processJobOffer = async (jobOfferText, originalJobOffer, testing = false) 
           closedate: new Date().toISOString(),
           dealstage: "773484238",
           pipeline: "463243228",
-        }, "");
+        }, "", consultantID);
       }
 
       if (!deal) {
         console.error(`Fehler beim Erstellen des Deals für die Kontakt-ID ${contactId}.`);
       } else {
-        console.log(`Deal mit der ID ${deal.id} für die Kontakt-ID ${contactId} erstellt.`);
+        console.log(`Deal mit der ID ${deal.id} für die Kontakt-ID ${contactId} erstellt. Deal Stage ist auf "Deal erstellt".`);
       }
 
       await sendEmailWithCV(
@@ -196,7 +196,7 @@ const processJobOffer = async (jobOfferText, originalJobOffer, testing = false) 
         bestMatch.comparison.overall_match_percentage
       );
 
-      if (deal && standardizedJobOffer.contact_email) {
+      if (deal && standardizedJobOffer.contact_email && send) {
         await updateHubspotDealStage(deal.id, "711023577");
         console.log('Bewerbung erfolgreich versendet.');
         console.log(`Dealstage des Deals mit der ID ${deal.id} wird auf "Mail gesendet" angepasst.`);
@@ -271,7 +271,7 @@ const rateAndMatchJobOffer = async (jobOfferText) => {
 module.exports = {
 
   init() {
-    cron.schedule("*/5 * * * *", async () => {
+    cron.schedule("*/10 * * * *", async () => {
       console.log("Running the email fetch task every 10 minutes");
 
       try {
