@@ -234,6 +234,7 @@ const getPrompt = (name) => {
         "start_date": "Startdatum",
         "occupancy_rate": "Auslastung pro Woche (5PT = 100%)"
         "duration": "Dauer des Projekts",
+        "duration_days": "Dauer des Projekt in Arbeitstagen. Bei Zeiträumen wie 3-5 Tage auf 2-4 Monate wird der Durchschnitt genommen also z.B. 4 Tage auf 3 Monate",
         "location": "Ort des Projekts",
         "description": "Beschreibung des Projekts",
         "area": "Backend (eher ABAP, Formular Entwicklung, Customizing, Modulbetreuung und SAP Prozessberatung) oder Frontend (eher Fiori, UI5, SAP CAP, SAP BTP)",
@@ -283,6 +284,7 @@ const getPrompt = (name) => {
         "start_date": "ASAP",
         "occupancy_rate": "60-100%"
         "duration": "6 Monate ++",
+        "duration_days": "103",
         "location": "remote, vereinzelte Einsätze vor Ort im Ruhrgebiet",
         "description": "Amoria Bond sucht für ein remote Projekt Unterstützung eines Software-Architekten zur Konzepterstellung und Entwicklung der MES/PPS/SAP Schnittstellen. Der Kunde befindet sich aktuell in einer S/4Hana Transformation, daher müssen die Schnittstellen an die neuen Gegebenheiten angepasst werden. Es handelt sich um 25 Schnittstellen, die angepasst werden müssen. Hierbei ist insbesondere die Projekterfahrung mit Datenbanken relevant. Vorstellbar wäre auch ein Einsatz von einem technischen und einem funktionalen Experten in Zusammenarbeit.",
         "area": "Eher im Bereich Backend da Schnittstellen des SAP Systems entwickelt werden müssen.",
