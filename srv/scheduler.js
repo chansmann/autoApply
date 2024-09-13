@@ -111,12 +111,14 @@ const processJobOffer = async (jobOfferText, originalJobOffer, testing = false) 
           standardizedJobOffer.contact_email = originalJobOffer.contact_email || '';
         }
       }
+    }else{
+      standardizedJobOffer.contact_email = originalJobOffer.contact_email || ''
     }
+
     let domain = standardizedJobOffer.contact_email ? standardizedJobOffer.contact_email.split('@')[1].trim() : '';
     if (!domain) {
       domain = originalJobOffer.contact_email ? originalJobOffer.contact_email.split('@')[1].trim() : '';
     }
-
     console.log(`Best Match is ${bestMatch.cv.prename} with a match percentage of ${bestMatch.comparison.overall_match_percentage}%.`);
     console.log('Standardized Job Offer:', standardizedJobOffer);
 
@@ -329,7 +331,7 @@ async function processMails(emails, testing = false) {
 
         const results = []; // Array zum Sammeln der Ergebnisse
 
-        if (classification.ergebnis === 1) { //Mail enthält mehrere Jobangebote
+        if (classification.ergebnis === 1) { //Mail enthält mehrere Jobangebote oder ein Link ohne Beschreibung  Freelance.de sollte immer hierrein gehen
           await processUrls(classification.urls, results, testing);
         } else if (classification.ergebnis === 2) { //Mail ist eine Nachricht mit einem Jobangebot
           const cleanSubject = email.subject.replace(/^WG:\s*/i, '').trim();
