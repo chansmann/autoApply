@@ -346,15 +346,15 @@ const getPrompt = (name) => {
       Wenn eine Selbsteinschätzung z.B. von 1 - 10 abgefragt wird sollst du diese nach eigenem Ermessen anhand des CVs vornehmen.
 
       Der Stundensatz soll abhängig vom angebotenen Consultant sein und dabei dieser Tabelle mit Stundensätze folgen:
-      Moritz Ruff: 170,00 EUR
+      Moritz Ruff: 150,00 EUR
       Lars Badura: 125,00 EUR
       Dominik Kunzmann: 125,00 EUR
       Felix Stiffel: 125,00 EUR
       Rebekka Heckfuss: 125,00 EUR
       Leon Tisch: 120,00 EUR
       Christian Hansmann: 110,00 EUR
-      Tobias Donninger: 95,00 EUR
-      Kerim Aydin: 85,00 EUR
+      Tobias Donninger: 100,00 EUR
+      Kerim Aydin: 100,00 EUR
 
       Das Anschreiben soll gut formatiert und als JSON im folgenden Format ausgeben werden.
 

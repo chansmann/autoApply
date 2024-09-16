@@ -21,15 +21,15 @@ let recentJobHashes = [];
 
 const consulant_rates =
 {
-  ruff: 170,
+  ruff: 150,
   badura: 125,
   kunzmann: 125,
   stiffel: 125,
   heckfuss: 125,
   tisch: 120,
   hansmann: 110,
-  donninger: 95,
-  aydin: 85
+  donninger: 100,
+  aydin: 100
 }
 
 
@@ -137,7 +137,7 @@ const processJobOffer = async (jobOfferText, originalJobOffer, testing = false) 
 
     // Weiterverarbeitung basierend auf dem Matching-Ergebnis
     if (bestMatch.comparison.overall_match_percentage >= 80) {
-      const send = bestMatch.comparison.overall_match_percentage >= 90;
+      const send = bestMatch.comparison.overall_match_percentage >= 85;
 
       const coverLetter = await generateCoverLetter(bestMatch.cv, standardizedJobOffer);
       let contactId = standardizedJobOffer.contact_email ? await getContactIdByEmail(standardizedJobOffer.contact_email) : null;
