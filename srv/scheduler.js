@@ -157,7 +157,7 @@ const processJobOffer = async (jobOfferText, originalJobOffer, testing = false) 
         }
         console.log(`Neues Unternehmen mit der ID ${contactId} für die Domain ${domain} erstellt.`);
       }
-      const consultantMail = `${bestMatch.cv.prename.toLowerCase()}.${bestMatch.cv.surname.toLowerCase()}@ruffconsult.de`;
+      const consultantMail = `${bestMatch.cv.surname.toLowerCase()}${bestMatch.cv.prename.toLowerCase()[0]}@ruffconsult.de`;
       const consultantID = await getContactIdByEmail(consultantMail);
 
       const noteId = await createDealNote(jobOfferText);
@@ -191,6 +191,7 @@ const processJobOffer = async (jobOfferText, originalJobOffer, testing = false) 
           dealname: standardizedJobOffer.title,
           amount: deal_value,
           source: originalJobOffer.source,
+          matching_perc: bestMatch.overall_match_percentage,
           closedate: new Date().toISOString(),
           dealstage: "711023570",
           pipeline: "463243228",
@@ -201,6 +202,7 @@ const processJobOffer = async (jobOfferText, originalJobOffer, testing = false) 
           dealname: standardizedJobOffer.title,
           amount: deal_value,
           source: originalJobOffer.source,
+          matching_perc: bestMatch.overall_match_percentage,
           closedate: new Date().toISOString(),
           dealstage: "773484238",
           pipeline: "463243228",

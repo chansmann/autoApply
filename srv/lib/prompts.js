@@ -10,16 +10,16 @@ const getPrompt = (name) => {
       {
         "skills": {
           "SAP": [
-            {"name": "SAP Business Technology Platform (BTP)", "percentage": 90},
+            {"name": "SAP Business Technology Platform (BTP)", "percentage": 100},
             {"name": "SAP Fiori", "percentage": 100},
-            {"name": "SAP UI5", "percentage": 95},
-            {"name": "SAP CAP (Cloud Application Programming Model)", "percentage": 80},
+            {"name": "SAP UI5", "percentage": 100},
+            {"name": "SAP CAP (Cloud Application Programming Model)", "percentage": 100},
             {"name": "ABAP", "percentage": 100},
             {"name": "ABAP OO", "percentage": 100},
-            {"name": "OData", "percentage": 90},
-            {"name": "SAP Interactive Forms by Adobe", "percentage": 85},
-            {"name": "SAP HANA", "percentage": 70},
-            {"name": "SAPScript", "percentage": 60},
+            {"name": "OData", "percentage": 100},
+            {"name": "SAP Interactive Forms by Adobe", "percentage": 100},
+            {"name": "SAP HANA", "percentage": 80},
+            {"name": "SAPScript", "percentage": 75},
             {"name": "SAP WebIDE", "percentage": 70},
             {"name": "SAP BUILD.me", "percentage": 60},
             {"name": "SAP Floorplan Manager (SAP FPM)", "percentage": 70},
@@ -37,8 +37,8 @@ const getPrompt = (name) => {
             {"name": "SAP CATS", "percentage": 40},
             {"name": "SAP GTS", "percentage": 50},
             {"name": "SAP HCM", "percentage": 40},
-            {"name": "S/4 HANA", "percentage": 70},
-            {"name": "SAP Gateway", "percentage": 60},
+            {"name": "S/4 HANA", "percentage": 80},
+            {"name": "SAP Gateway", "percentage": 80},
             {"name": "SAP Knowledge Warehouse (SAP KW)", "percentage": 70},
             {"name": "SAP Smart Forms", "percentage": 70},
             {"name": "SAP DVS (Document Management System)", "percentage": 40},
@@ -49,10 +49,11 @@ const getPrompt = (name) => {
             {"name": "SAP Customer Service (CS)", "percentage": 30}
           ],
           "Technologien": [
-            {"name": "JavaScript", "percentage": 85},
-            {"name": "HTML", "percentage": 80},
-            {"name": "HTML5", "percentage": 70},
-            {"name": "CSS", "percentage": 60},
+            {"name": "JavaScript", "percentage": 100},
+            {"name": "HTML", "percentage": 100},
+            {"name": "Node.js", "percentage": 100},
+            {"name": "HTML5", "percentage": 100},
+            {"name": "CSS", "percentage": 70},
             {"name": "ReactJS", "percentage": 50},
             {"name": "Vue.js", "percentage": 40},
             {"name": "AngularJS", "percentage": 30},
@@ -66,19 +67,18 @@ const getPrompt = (name) => {
             {"name": "Python", "percentage": 50},
             {"name": "PHP", "percentage": 20},
             {"name": "Go", "percentage": 10},
-            {"name": "Node.js", "percentage": 10},
             {"name": "XSL-FO", "percentage": 10},
             {"name": "ArborText Editor ACL", "percentage": 10},
             {"name": "ASP.NET", "percentage": 30}
           ],
           "Tools": [
-            {"name": "VS Code", "percentage": 70},
-            {"name": "GitHub", "percentage": 60},
+            {"name": "VS Code", "percentage": 100},
+            {"name": "GitHub", "percentage": 100},
             {"name": "SAP WebIDE", "percentage": 60},
-            {"name": "Eclipse", "percentage": 50},
-            {"name": "Adobe LifeCycle Designer", "percentage": 60},
+            {"name": "Eclipse", "percentage": 80},
+            {"name": "Adobe LifeCycle Designer", "percentage": 100},
             {"name": "Swagger UI", "percentage": 20},
-            {"name": "Postman", "percentage": 20},
+            {"name": "Postman", "percentage": 80},
             {"name": "Confluence", "percentage": 70},
             {"name": "Jira", "percentage": 80},
             {"name": "Miro", "percentage": 40},
@@ -88,7 +88,7 @@ const getPrompt = (name) => {
             {"name": "AWS CloudWatch", "percentage": 30},
             {"name": "AWS S3", "percentage": 30},
             {"name": "LDAP", "percentage": 10},
-            {"name": "LSMW", "percentage": 30},
+            {"name": "LSMW", "percentage": 70},
             {"name": "Oxygen XML Editor", "percentage": 10},
             {"name": "SOAP-UI", "percentage": 10},
             {"name": "Apache JMeter", "percentage": 20},
@@ -98,27 +98,27 @@ const getPrompt = (name) => {
           "Methodologien": [
             {"name": "SCRUM", "percentage": 90},
             {"name": "Kanban", "percentage": 90},
-            {"name": "Design Thinking", "percentage": 80},
+            {"name": "Design Thinking", "percentage": 100},
             {"name": "UI First", "percentage": 70},
             {"name": "Softwarearchitektur", "percentage": 90},
             {"name": "Project Management", "percentage": 60},
             {"name": "ABAP Unit-Test", "percentage": 30},
             {"name": "ABAP CDS (Core Data Services)", "percentage": 80},
-            {"name": "MVC (Model-View-Controller)", "percentage": 50},
+            {"name": "MVC (Model-View-Controller)", "percentage": 70},
             {"name": "Process Engine", "percentage": 40},
-            {"name": "OAuth 2.0", "percentage": 30},
+            {"name": "OAuth 2.0", "percentage": 70},
             {"name": "SAML (Security Assertion Markup Language)", "percentage": 20},
             {"name": "Prozessberatung", "percentage": 60},
             {"name": "Stakeholdermanagement", "percentage": 70},
             {"name": "Business Analyst", "percentage": 70},
-            {"name": "Prompt Engineering", "percentage": 30}
+            {"name": "Prompt Engineering", "percentage": 80}
           ],
           "APIs": [
             {"name": "OData", "percentage": 90},
             {"name": "REST", "percentage": 40},
             {"name": "GraphQL", "percentage": 20},
             {"name": "SOAP", "percentage": 30},
-            {"name": "Chat GPT (API)", "percentage": 30}
+            {"name": "Chat GPT (API)", "percentage": 80}
           ]
         },
         "languages": {
@@ -194,8 +194,10 @@ const getPrompt = (name) => {
       - Remote-Option
       - Technologiestack
       - Projektdauer
+      - Auslastung
       - Sprachkenntnisse
       - Methodologie
+      - Gesamt Relevanz
 
       Gib die Ergebnisse als JSON zurück im folgenden Format:
 
@@ -343,7 +345,11 @@ const getPrompt = (name) => {
 
       Bewerbungen müssen stets auf Freelancerbasis erfolgen.
 
-      Wenn eine Selbsteinschätzung z.B. von 1 - 10 abgefragt wird sollst du diese nach eigenem Ermessen anhand des CVs vornehmen.
+      Wenn eine Selbsteinschätzung z.B. von 1 - 10 für Skills abgefragt wird sollst du diese nach eigenem Ermessen anhand des CVs vornehmen und im Anschreiben angeben.
+
+Wenn die Jobausschreibung auf Englisch formuliert ist dann soll auch das Anschreiben auf Englisch verfasst werden.
+
+Falls keine Kontaktperson verfügbar ist dann schreibe "Sehr geehrte Damen und Herren" in der Begrüßung.
 
       Der Stundensatz soll abhängig vom angebotenen Consultant sein und dabei dieser Tabelle mit Stundensätze folgen:
       Moritz Ruff: 150,00 EUR

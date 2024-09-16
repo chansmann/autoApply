@@ -16,14 +16,15 @@ const hubspotClient = new hubspot.Client({ "accessToken": process.env.HUBSPOT_AP
  * 
  * @returns {Object} - Die API-Antwort von HubSpot.
  */
-const createHubspotDeal = async ({ dealname, amount, source, closedate, dealstage, pipeline}, contactId = "", consultantId = "", companyId = "", noteId = "") => {
+const createHubspotDeal = async ({ dealname, amount, source, matching_perc, closedate, dealstage, pipeline}, contactId = "", consultantId = "", companyId = "", noteId = "") => {
   const properties = {
     amount: amount.toString(),
     closedate: closedate,
     dealname: dealname,
     dealstage: dealstage,
     pipeline: pipeline,
-    deal_herkunft: source
+    deal_herkunft: source,
+    chatgpt_matchingquote: matching_perc.toString()
   };
 
   // Erstellen der Assoziationen
