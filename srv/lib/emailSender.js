@@ -17,13 +17,17 @@ const createDraftEmailWithAttachment = async (to, subject, htmlContent, pdfBase6
       htmlContent += '<br><br><br>' + jobOfferText.replace(/\n/g, '<br>') + '<br>Für diese Ausschreibung wurde eine Übereinstimmung ermittelt von: ' + job_match_percentage + '%';
     }
 
-
   const message = {
     subject: subject,
     body: {
       contentType: 'HTML',
       content: htmlContent
-    },
+    },   
+    from: {
+        emailAddress: {
+          address: 'anke.trindler@ruffconsult.de'
+        }
+      },
     toRecipients: [
       {
         emailAddress: {

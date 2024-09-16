@@ -16,13 +16,14 @@ const hubspotClient = new hubspot.Client({ "accessToken": process.env.HUBSPOT_AP
  * 
  * @returns {Object} - Die API-Antwort von HubSpot.
  */
-const createHubspotDeal = async ({ dealname, amount, closedate, dealstage, pipeline }, contactId = "", consultantId = "", companyId = "") => {
+const createHubspotDeal = async ({ dealname, amount, source, closedate, dealstage, pipeline}, contactId = "", consultantId = "", companyId = "", noteId = "") => {
   const properties = {
     amount: amount.toString(),
     closedate: closedate,
     dealname: dealname,
     dealstage: dealstage,
-    pipeline: pipeline
+    pipeline: pipeline,
+    deal_herkunft: source
   };
 
   // Erstellen der Assoziationen
@@ -74,6 +75,22 @@ const createHubspotDeal = async ({ dealname, amount, closedate, dealstage, pipel
         {
           associationCategory: 'USER_DEFINED',
           associationTypeId: 1 // Benutzerdefinierter Association-Typ "Projektvermittler"
+        }
+      ]
+    });
+  }
+
+  // Assoziiere das ursprüngliche Jobangebot als Notiz
+  if (noteId) {
+    SimplePublicObjectInputForCreate.associations.push({
+      to: {
+        id: noteId,
+        type: 'note'
+      },
+      types: [
+        {
+          associationCategory: 'HUBSPOT_DEFINED',
+          associationTypeId: 213 // 213 ist der Standard-Associations-Typ für Deals und Notes in HubSpot
         }
       ]
     });
@@ -230,4 +247,61 @@ const createHubspotContact = async ({ email, firstName, lastName }) => {
   }
 };
 
-module.exports = { createHubspotDeal, getContactIdByEmail, createHubspotContact, updateHubspotDealStage, createHubspotCompany, getCompanyIdByDomain };
+/**
+ * Erstellt eine Notiz für einen Deal und verknüpft diese mit einem spezifischen Deal auf HubSpot.
+ *
+ * @param {string} dealId - Die ID des Deals, dem die Notiz hinzugefügt werden soll.
+ * @param {string} jobOfferText - Der Text des ursprünglichen Jobangebots.
+ * @param {boolean} testing - Optional, falls wir den Testmodus verwenden möchten.
+ * 
+ * @returns {Object|null} - Die NoteId von HubSpot oder null, wenn ein Fehler auftritt.
+ */
+const createDealNote = async (jobOfferText, testing = false, dealId = "") => {
+
+  if (testing) {
+    jobOfferText = 'Testtext des ursprünglichen Jobangebots...';
+    dealId = '17228565471';
+  }
+
+  try {
+
+    const properties = {
+      hs_timestamp: new Date().toISOString(),
+      hs_note_body: jobOfferText
+    };
+
+    // Erstellen der Assoziationen
+    let SimplePublicObjectInputForCreate = {
+      associations: [],
+      properties
+    };
+
+    // Assoziiere das ursprüngliche Jobangebot als Notiz
+    if (dealId) {
+      SimplePublicObjectInputForCreate.associations.push({
+        to: {
+          id: dealId,
+          type: 'deal'
+        },
+        types: [
+          {
+            associationCategory: 'HUBSPOT_DEFINED',
+            associationTypeId: 214 // 214 ist der Standard-Associations-Typ für Deals und Notes in HubSpot
+          }
+        ]
+      });
+    }
+
+    // API-Aufruf zur Erstellung der Notiz
+    const apiResponse = await hubspotClient.crm.objects.notes.basicApi.create(SimplePublicObjectInputForCreate);
+
+    console.log(`Notiz für Deal ${dealId} erfolgreich erstellt.`);
+    return apiResponse.id;
+  } catch (error) {
+    console.error('Fehler beim Erstellen der Notiz:', error);
+    return null;
+  }
+};
+
+
+module.exports = { createHubspotDeal, getContactIdByEmail, createHubspotContact, updateHubspotDealStage, createHubspotCompany, getCompanyIdByDomain, createDealNote };
