@@ -1,11 +1,30 @@
 const axios = require('axios');
 const cheerio = require('cheerio');
 
+let freelanceSSO = {
+  cookie: undefined,
+  cookieValidTill: undefined
+}
+
+let freelancerMapSSO = {
+  cookie: undefined,
+  cookieValidTill: undefined
+}
 
 const fetchJobOfferFromFreelancermap = async (url) => {
   try {
-    const { data } = await axios.get(url);
-    const $ = cheerio.load(data);
+
+    const cookie = await getFreelancerMapDeSSOCookie()
+    const messagePage = await axios.request({
+      url: url,
+      withCredentials: true,
+      headers: {
+        "Cookie": cookie,
+      }
+    });
+
+
+    const $ = cheerio.load(messagePage.data);
 
     let title = $('h1.h2').text().trim();
     const startDate = $('dt:contains("Start")').next('dd').text().trim();
@@ -80,6 +99,45 @@ const fetchJobOfferFromFreelancermap = async (url) => {
   }
 };
 
+const getFreelancerMapDeSSOCookie = async (url) => {
+
+  const heute = new Date();
+  const validTill = freelancerMapSSO.cookieValidTill;
+
+  if (validTill && heute < validTill) {
+    return freelancerMapSSO.cookie;
+  }
+
+  const FormData = require('form-data');
+
+  let data = new FormData();
+  data.append('login', process.env.FREELANCERMAPDEUSER);
+  data.append('password', process.env.FREELANCERMAPDEPASS);
+  data.append('_remember_me', "1");
+
+  const response = await axios.request({
+    method: 'post',
+    withCredentials: true,
+    url: "https://www.freelancermap.de/login",
+    maxRedirects: 0,
+    validateStatus: (status) => {
+      return status >= 200 && status < 400; // Akzeptiere Statuscode 302 als gültigen Statuscode
+    },
+    headers: {
+      ...data.getHeaders(),
+      'Content-Length': data.getLengthSync(),
+      'Cache-Control': 'no-cache',
+      'Host': 'www.freelancermap.de'
+    },
+    data: data
+  });
+  const cookie1 = response.headers["set-cookie"][0].split(';')[0]
+  const cookie2 = response.headers["set-cookie"][1].split(';')[0]
+
+  freelancerMapSSO.cookieValidTill = new Date(new Date().getTime() + 6 * 24 * 60 * 60 * 1000);
+  freelancerMapSSO.cookie = cookie1 + ";" + cookie2
+  return cookie1 + ";" + cookie2
+}
 
 // Neue Funktion zum Abrufen der Nachricht aus dem Freelancermap-Posteingang
 const fetchMessageFromFreelancermap = async (url, subject, testing = false) => {
@@ -176,43 +234,105 @@ const fetchMessageFromFreelancermap = async (url, subject, testing = false) => {
     }
   }
 };
-//Funktioniert nicht weil pupeeter eine chrome extension für node braucht die in der Umgebung der BTP nicht verfügbar ist => Mit axios kann aber wie bei fetchMessageFromFreelancermap das Token durchgereicht werden
-/* const fetchJobOfferFromFreelanceDe = async (jobUrl, username, password) => {
-  const browser = await puppeteer.launch({ headless: true });
-  const page = await browser.newPage();
 
-  // 1. Navigate to login page
-  await page.goto('https://www.freelance.de/login', { waitUntil: 'networkidle2' });
+const fetchJobOfferFromFreelanceDe = async (url) => {
+  try {
+    const cookie = await getFreelanceDeSSOCookie()
 
-  // 2. Fill in the login form
-  await page.type('input[name="email"]', username);
-  await page.type('input[name="password"]', password);
-  await page.click('button[type="submit"]');
+    const messagePage = await axios.request({
+      url: url,
+      withCredentials: true,
+      headers: {
+        "Cookie": cookie,
+      }
+    });
 
-  // 3. Wait for navigation to the next page after login
-  await page.waitForNavigation();
+    const $ = cheerio.load(messagePage.data);
 
-  // 4. Navigate to the job page
-  await page.goto(jobUrl, { waitUntil: 'networkidle2' });
+    let title = $('h1').text().trim();
+    const start_date = $('li:has([data-original-title="Geplanter Start"])').text().trim();
+    const end_date = $('li:has([data-original-title="Voraussichtliches Ende"])').text().trim();
 
-  // 5. Scrape the data
-  const jobOffer = await page.evaluate(() => {
-    const title = document.querySelector('h1').innerText.trim();
-    const description = document.querySelector('div.job-description').innerText.trim();
-    const contactPerson = document.querySelector('dt:contains("Ansprechpartner") + dd').innerText.trim();
-    const company = document.querySelector('dt:contains("Von") + dd').innerText.trim();
+    let duration = "nicht angegeben";
+    if (end_date != "nicht angegeben") {
+      duration = monthsBetween(start_date, end_date) + " Monate"
+    }
+
+
+    let location = $('li:has([data-original-title="Projektort"])').text().trim()
+
+
+    /*   ???????????
+      if (!location) {
+        location = $('li:has([data-original-title="Remote-Einsatz möglich"])').text().trim()
+      } */
+
+    const description = $('div.panel-body.highlight-text').html().trim(); // Extracting full description
+
+    const project_id = url.split("https://www.freelance.de/Projekte/Projekt-")[1].split("-")[0];
+
+    let contact_person;
+    if ($('.list-item-main .h5')?.text() != '') {
+      contact_person = $('.list-item-main .h5').text().trim()
+    }
+
+    let company = $('p.company-name a').text().trim();;
+
+    const contact_email = $('a[href^="mailto:"]').text().trim();;
 
     return {
       title,
+      start_date,
+      duration,
+      location,
       description,
-      contact_person: contactPerson,
       company,
+      contact_email,
+      project_id,
+      contact_person
     };
+  } catch (error) {
+    console.error('Error fetching job offer:', error);
+    throw new Error('Fehler beim Abrufen des Jobangebots');
+  }
+};
+const getFreelanceDeSSOCookie = async (url) => {
+  const heute = new Date();
+  const validTill = freelanceSSO.cookieValidTill;
+
+  if (validTill && heute < validTill) {
+    return freelanceSSO.cookie;
+  }
+
+  const FormData = require('form-data');
+  let data = new FormData();
+  data.append('username', process.env.FREELANCEDEUSER);
+  data.append('password', process.env.FREELANCEDEPASS);
+
+  const response = await axios.request({
+    method: 'post',
+    withCredentials: true,
+    url: "https://www.freelance.de/login.php",
+    maxRedirects: 0,
+    validateStatus: (status) => {
+      return status >= 200 && status < 400; // Akzeptiere Statuscode 302 als gültigen Statuscode
+    },
+    headers: {
+      ...data.getHeaders(),
+      'Content-Length': data.getLengthSync(),
+      'Cache-Control': 'no-cache',
+      'Host': 'www.freelance.de'
+    },
+    data: data
+
   });
 
-  await browser.close();
-  return jobOffer;
-}; */
+  const cookie = response.headers["set-cookie"][0].split(';')[0]
+
+  freelanceSSO.cookieValidTill = new Date(new Date().getTime() + 29 * 24 * 60 * 60 * 1000);
+  freelanceSSO.cookie = cookie
+  return cookie
+}
 
 const fetchJobOfferFromURL = async (url) => {
   if (url.includes('freelancermap.de')) {
@@ -250,4 +370,26 @@ const fetchEmailFromCompanyURL = async (url) => {
 module.exports = {
   fetchJobOfferFromURL,
   fetchMessageFromFreelancermap
+};
+
+const monthsBetween = (startDateStr, endDateStr) => {
+  // Erstelle ein Mapping für die Monatsnamen
+  const months = {
+    "Januar": 0, "Februar": 1, "März": 2, "April": 3, "Mai": 4, "Juni": 5,
+    "Juli": 6, "August": 7, "September": 8, "Oktober": 9, "November": 10, "Dezember": 11
+  };
+
+  // Extrahiere Monat und Jahr aus den Strings
+  const [startMonthStr, startYear] = startDateStr.split(" ");
+  const [endMonthStr, endYear] = endDateStr.split(" ");
+
+  // Erstelle Date-Objekte mit dem Jahr und dem Monat
+  const startDate = new Date(parseInt(startYear), months[startMonthStr]);
+  const endDate = new Date(parseInt(endYear), months[endMonthStr]);
+
+  // Berechne die Anzahl der Monate zwischen den beiden Daten
+  const monthsDiff = (endDate.getFullYear() - startDate.getFullYear()) * 12
+    + (endDate.getMonth() - startDate.getMonth());
+
+  return monthsDiff;
 };
