@@ -1,11 +1,25 @@
 const axios = require('axios');
 const cheerio = require('cheerio');
 
+let freelancerMapSSO = {
+  cookie: undefined,
+  cookieValidTill: undefined
+}
 
 const fetchJobOfferFromFreelancermap = async (url) => {
   try {
-    const { data } = await axios.get(url);
-    const $ = cheerio.load(data);
+
+    const cookie = await getFreelancerMapDeSSOCookie()
+    const messagePage = await axios.request({
+      url: url,
+      withCredentials: true,
+      headers: {
+        "Cookie": cookie,
+      }
+    });
+
+
+    const $ = cheerio.load(messagePage.data);
 
     let title = $('h1.h2').text().trim();
     const startDate = $('dt:contains("Start")').next('dd').text().trim();
@@ -80,6 +94,45 @@ const fetchJobOfferFromFreelancermap = async (url) => {
   }
 };
 
+const getFreelancerMapDeSSOCookie = async (url) => {
+
+  const heute = new Date();
+  const validTill = freelancerMapSSO.cookieValidTill;
+
+  if (validTill && heute < validTill) {
+    return freelancerMapSSO.cookie;
+  }
+
+  const FormData = require('form-data');
+
+  let data = new FormData();
+  data.append('login', process.env.FREELANCERMAPDEUSER);
+  data.append('password', process.env.FREELANCERMAPDEPASS);
+  data.append('_remember_me', "1");
+
+  const response = await axios.request({
+    method: 'post',
+    withCredentials: true,
+    url: "https://www.freelancermap.de/login",
+    maxRedirects: 0,
+    validateStatus: (status) => {
+      return status >= 200 && status < 400; // Akzeptiere Statuscode 302 als gültigen Statuscode
+    },
+    headers: {
+      ...data.getHeaders(),
+      'Content-Length': data.getLengthSync(),
+      'Cache-Control': 'no-cache',
+      'Host': 'www.freelancermap.de'
+    },
+    data: data
+  });
+  const cookie1 = response.headers["set-cookie"][0].split(';')[0]
+  const cookie2 = response.headers["set-cookie"][1].split(';')[0]
+
+  freelancerMapSSO.cookieValidTill = new Date(new Date().getTime() + 6 * 24 * 60 * 60 * 1000);
+  freelancerMapSSO.cookie = cookie1 + ";" + cookie2
+  return cookie1 + ";" + cookie2
+}
 
 // Neue Funktion zum Abrufen der Nachricht aus dem Freelancermap-Posteingang
 const fetchMessageFromFreelancermap = async (url, subject, testing = false) => {
