@@ -144,7 +144,7 @@ const fetchMessageFromFreelancermap = async (url, subject, testing = false) => {
 
   if (testing) {
     return {
-      title: "WG: SAP ABAP/HANA Freelancer mit JavaScript-Erfahrung - 100% Remote - Start: 01.10.2024!",
+      title: subject,
       start_date: '',
       duration: '',
       location: '',
@@ -193,41 +193,47 @@ const fetchMessageFromFreelancermap = async (url, subject, testing = false) => {
         console.log('Kein gültiger Nachrichtenlink gefunden.');
         throw new Error('Kein gültiger Nachrichtenlink gefunden.');
       }
+      try {
+        const messagePage = await axios.get(`https://www.freelancermap.de${messageUrl}`, {
+          headers: {
+            'Cookie': cookie
+          }
+        });
+        //const messagePage = await client.get(`https://www.freelancermap.de${messageUrl}`);
 
-      const messagePage = await axios.get(`https://www.freelancermap.de${messageUrl}`, {
-        headers: {
-          'Cookie': cookie
-        }
-      });
-      //const messagePage = await client.get(`https://www.freelancermap.de${messageUrl}`);
+        const $$ = cheerio.load(messagePage.data);
 
-      const $$ = cheerio.load(messagePage.data);
+        // Kombinierte Methode zur Extraktion von Informationen
+        const contactName = $$('#messageView .message-contact-data td:contains("Name")').next().text().trim() ||
+          $$('#messageView .name a').text().split('/')[0].trim();
 
-      // Kombinierte Methode zur Extraktion von Informationen
-      const contactName = $$('#messageView .message-contact-data td:contains("Name")').next().text().trim() ||
-        $$('#messageView .name a').text().split('/')[0].trim();
+        const contactCompany = $$('#messageView .message-contact-data td:contains("Firma")').next().text().trim() ||
+          $$('#messageView .name a').text().split('/')[1].trim();
 
-      const contactCompany = $$('#messageView .message-contact-data td:contains("Firma")').next().text().trim() ||
-        $$('#messageView .name a').text().split('/')[1].trim();
+        const messageBody = $$('#messageView .message-body').text().trim(); // Text des Jobangebots
+        const projectTitle = $$('#messageView .message-subject').text().trim(); // Betreff / Titel des Projekts
 
-      const messageBody = $$('#messageView .message-body').text().trim(); // Text des Jobangebots
-      const projectTitle = $$('#messageView .message-subject').text().trim(); // Betreff / Titel des Projekts
+        const contactEmail = $$('#messageView .message-contact-data td:contains("E-Mail")').next().text().trim();
 
-      const contactEmail = $$('#messageView .message-contact-data td:contains("E-Mail")').next().text().trim();
-
+        return {
+          title: projectTitle,
+          start_date: '',
+          duration: '',
+          location: '',
+          description: messageBody,
+          company: contactCompany,
+          contact_person: contactName,
+          contact_email: contactEmail,
+          source: "Freelancermap"
+        };
+      }
+      catch (error) {
+        console.log('Private Nachricht auf Freelancermap konnte nicht geöffnet werden.');
+        return error;
+      }
 
       // Strukturierte Rückgabe der Informationen
-      return {
-        title: projectTitle,
-        start_date: '',
-        duration: '',
-        location: '',
-        description: messageBody,
-        company: contactCompany,
-        contact_person: contactName,
-        contact_email: contactEmail,
-        source: "Freelancermap"
-      };
+
     } catch (error) {
       console.error('Error fetching message from Freelancermap:', error);
       throw new Error('Fehler beim Abrufen der Nachricht von Freelancermap');
@@ -268,9 +274,12 @@ const fetchJobOfferFromFreelanceDe = async (url) => {
       } */
 
     const description = $('div.panel-body.highlight-text').html().trim(); // Extracting full description
-
-    const project_id = url.split("https://www.freelance.de/Projekte/Projekt-")[1].split("-")[0];
-
+    let project_id;
+    if (url.includes("https://www.freelance.de/Projekte/Projekt-")) {
+      project_id = url.split("https://www.freelance.de/Projekte/Projekt-")[1].split("-")[0];
+    } else {
+      project_id = "";
+    }
     let contact_person;
     if ($('.list-item-main .h5')?.text() != '') {
       contact_person = $('.list-item-main .h5').text().trim()
@@ -289,7 +298,8 @@ const fetchJobOfferFromFreelanceDe = async (url) => {
       company,
       contact_email,
       project_id,
-      contact_person
+      contact_person,
+      source: "Freelance.de"
     };
   } catch (error) {
     console.error('Error fetching job offer:', error);
