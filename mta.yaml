@@ -18,7 +18,7 @@ modules:
     parameters:
       buildpack: nodejs_buildpack
       disk-quota: 1024M
-      memory: 256M
+      memory: 512M
     build-parameters:
       builder: npm-ci
 
