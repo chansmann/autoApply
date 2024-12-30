@@ -26,11 +26,6 @@ entity Employee : managed {
                               on projects.employee = $self;
         history         : Association to many History
                               on history.genericID = $self.ID;
-        exchanges       : Association to many Employee_Exchange
-                              on exchanges.employee = $self;
-        isChanged       : Boolean default false;
-        changes         : Integer default 0;
-        sharedEmails    : Association to many Employee_GuestUser on sharedEmails.profile = $self;
 }
 
 entity Project : managed {
@@ -48,12 +43,8 @@ entity Project : managed {
         customer          : Association to Customer;
         involved          : Association to many Employee_Project
                                 on involved.project = $self;
-        skills            : Association to many Project_Skill
-                                on skills.project = $self;
         history           : Association to many History
                                 on history.genericID = $self.ID;
-        isChanged         : Boolean default false;
-        changes           : Integer default 0;
 }
 
 entity Skill : managed {
@@ -114,13 +105,6 @@ entity Employee_Skill : managed {
             5
         ] default 1;
         isFocus  : Boolean default false;
-        isChanged: Boolean;
-}
-
-entity Project_Skill : managed {
-    key skill   : Association to Skill;
-    key project : Association to Project;
-    isChanged   : Boolean default true;
 }
 
 entity Employee_Project {
@@ -131,40 +115,22 @@ entity Employee_Project {
         until    : DateTime;
         hasEnd   : Boolean default false;
         favorized: Boolean default false;
-        isChanged: Boolean default true;
 }
 
 entity Employee_File {
     key employee    : Association to Employee;
     key file        : Association to File;
-    isChanged       : Boolean default true;
     favorized       : Boolean default false;
 }
 
 entity Project_Service {
     key project : Association to Project;
     key service : Association to Service;
-    isChanged   : Boolean default true;
 }
 
 entity Project_Module {
     key project : Association to Project;
     key module  : Association to Module;
-    isChanged   : Boolean default true;
-}
-
-entity GuestUser {
-    key ID            : UUID;
-        email         : String;
-        sharedProfiles: Association to one Employee_GuestUser on sharedProfiles.guest = $self;
-}
-
-entity Employee_GuestUser {
-    key ID      : UUID;
-        profile : Association to one Employee;
-        guest   : Association to one GuestUser;
-        endDate : DateTime;
-        visits  : Integer default 0;
 }
 
 entity Role : managed {
@@ -183,17 +149,4 @@ entity History : managed {
         synced            : Boolean;
         parentEntityName  : String;
         parentEntityValue : String;
-}
-
-entity Exchange {
-    key ID   : UUID;
-    name     : String;
-    url      : String @assert.format : '(http(s)?:\/\/.)?(www\.)?[-a-zA-Z0-9@:%._\+~#=]{2,256}\.[a-z]{2,6}\b([-a-zA-Z0-9@:%_\+.~#?&//=]*)';
-}
-
-entity Employee_Exchange {
-    key ID   : UUID;
-    employee : Association to Employee;
-    exchange : Association to Exchange;
-    synced   : Boolean default false;
 }

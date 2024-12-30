@@ -10,7 +10,6 @@ module.exports = cds.service.impl(async function () {
     Project,
     Project_Module,
     Project_Service,
-    Project_Skill,
   } = db.entities;
 
   // Überprüfen der Reflektion der Entitäten
@@ -20,8 +19,7 @@ module.exports = cds.service.impl(async function () {
     !Employee_Skill ||
     !Project ||
     !Project_Module ||
-    !Project_Service ||
-    !Project_Skill
+    !Project_Service
   ) {
     console.error(
       "Entitäten konnten nicht geladen werden. Bitte prüfen Sie Ihre CDS-Modelldefinitionen."

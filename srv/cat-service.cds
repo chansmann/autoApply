@@ -6,7 +6,6 @@ service EmployeeProfileService @(path : 'browse') {
     entity Employee_Project as projection on my.Employee_Project;
     entity Skill as projection on my.Skill;
     entity Employee_Skill       as projection on my.Employee_Skill;
-    entity Project_Skill        as projection on my.Project_Skill;
     entity Position  as projection on my.Position;
     entity Customer as projection on my.Customer;
     entity Field as projection on my.Field;
@@ -18,15 +17,9 @@ service EmployeeProfileService @(path : 'browse') {
     entity Project_Service      as projection on my.Project_Service;
 
     entity History               as projection on my.History;
-    entity Exchange as projection on my.Exchange;
-    entity Employee_Exchange as projection on my.Employee_Exchange;
     entity Role as projection on my.Role;
  
     entity File as projection on my.File;
- 
-    entity GuestUser as projection on my.GuestUser
- 
-    entity Employee_GuestUser as projection on my.Employee_GuestUser;
  
     view Employee_Field as
         select distinct
