@@ -1,5 +1,8 @@
 const hubspot = require('@hubspot/api-client');
 const hubspotClient = new hubspot.Client({ "accessToken": process.env.HUBSPOT_API_KEY });
+const { getConsultantWordDocx } = require('./fileReceiver')
+const fs = require('fs'); // Für den Dateizugriff
+const path = require('path');
 
 /**
  * Erstellt einen HubSpot Deal und assoziiert ihn mit zwei Kontakten und einer Unternehmens-ID.
@@ -16,7 +19,7 @@ const hubspotClient = new hubspot.Client({ "accessToken": process.env.HUBSPOT_AP
  * 
  * @returns {Object} - Die API-Antwort von HubSpot.
  */
-const createHubspotDeal = async ({ dealname, amount, source, matching_perc, closedate, dealstage, pipeline}, contactId = "", consultantId = "", companyId = "", noteId = "") => {
+const createHubspotDeal = async ({ dealname, amount, source, matching_perc, closedate, dealstage, pipeline}, contactId = "", consultantIds = [], companyId = "", noteId = "") => {
   const properties = {
     amount: amount.toString(),
     closedate: closedate,
@@ -24,7 +27,7 @@ const createHubspotDeal = async ({ dealname, amount, source, matching_perc, clos
     dealstage: dealstage,
     pipeline: pipeline,
     deal_herkunft: source,
-    chatgpt_matchingquote: matching_perc.toString()
+    chatgpt_matchingquote: (matching_perc / 100).toString()
   };
 
   // Erstellen der Assoziationen
@@ -48,8 +51,22 @@ const createHubspotDeal = async ({ dealname, amount, source, matching_perc, clos
       ]
     });
   }
-
-  // Assoziiere den Consultant (Consultant ID)
+  //Füge alle geeigneten Consultants dem Deal hinzu
+  consultantIds.forEach((consultantId=>{
+    SimplePublicObjectInputForCreate.associations.push({
+      to: {
+        id: consultantId,
+        type: 'contact'
+      },
+      types: [
+        {
+          associationCategory: 'USER_DEFINED',
+          associationTypeId: 5 // Benutzerdefinierter Association-Typ "Angebotener Kollege"
+        }
+      ]
+    });
+  }));
+/*   // Assoziiere den Consultant (Consultant ID)
   if (consultantId) {
     SimplePublicObjectInputForCreate.associations.push({
       to: {
@@ -63,7 +80,7 @@ const createHubspotDeal = async ({ dealname, amount, source, matching_perc, clos
         }
       ]
     });
-  }
+  } */
 
   // Assoziiere das Unternehmen (Company ID)
   if (companyId) {
@@ -305,4 +322,56 @@ const createDealNote = async (jobOfferText, testing = false, dealId = "") => {
 };
 
 
-module.exports = { createHubspotDeal, getContactIdByEmail, createHubspotContact, updateHubspotDealStage, createHubspotCompany, getCompanyIdByDomain, createDealNote };
+/**
+ * Funktion zum Hochladen einer Word-Datei (CV) auf HubSpot und Rückgabe der Datei-URL.
+ *
+ * @param {string} employeeID - Die ID des Mitarbeiters für das CV-Dokument.
+ * @returns {string} - Die URL der hochgeladenen Datei.
+ */
+const uploadConsultantCVToHubSpot = async (employeeID) => {
+  try {
+    // Abrufen des Word-Dokuments (Base64-kodiert)
+    const docxBase64 = await getConsultantWordDocx(employeeID);
+
+    // Temporäre Speicherung der Datei als Buffer, um sie an HubSpot zu senden
+    const fileBuffer = Buffer.from(docxBase64, 'base64');
+    const filePath = path.join(__dirname, `${employeeID}.docx`);
+    fs.writeFileSync(filePath, fileBuffer);
+
+    // Hochladen der Word-Datei (DOCX) zu HubSpot
+    const fileResponse = await hubspotClient.files.filesApi.upload(
+      {
+        data: fs.createReadStream(filePath),  // Datei als Stream senden
+        name: `${employeeID}-CV.docx`,
+      },
+      undefined,                             // Ordner-ID (optional, falls nicht verwendet)
+      '/ProjectGPT/',                    // Pfad, in dem die Datei gespeichert werden soll
+      `${employeeID}-CV.docx`,               // Dateiname in HubSpot
+      undefined,                             // MIME-Typ (optional, falls nicht benötigt)
+      JSON.stringify({
+        access: 'PUBLIC_INDEXABLE',           // Die Datei soll öffentlich zugänglich sein
+        overwrite: true,                     // Keine Dateiüberschreibung
+        duplicateValidationStrategy: 'NONE',  // Keine Duplikatsvalidierung
+        duplicateValidationScope: 'ENTIRE_PORTAL', // Validierung im gesamten Portal
+      })
+    );
+
+    // Entfernen der temporären Datei nach dem Hochladen
+    fs.unlinkSync(filePath);
+
+    console.log('Datei erfolgreich zu HubSpot hochgeladen:', fileResponse);
+
+    // Rückgabe der Datei-URL
+    return fileResponse.url;
+  } catch (error) {
+    console.error('Fehler beim Hochladen des CVs zu HubSpot:', error);
+    throw error;
+  }
+};
+
+
+
+
+
+
+module.exports = { createHubspotDeal, getContactIdByEmail, createHubspotContact, updateHubspotDealStage, createHubspotCompany, getCompanyIdByDomain, createDealNote, uploadConsultantCVToHubSpot };
