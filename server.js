@@ -18,7 +18,7 @@ cds.on('bootstrap', app => {
 
     // Route zum Befüllen der Testdaten
     expressApp.get('/testdata', (req, res) => {
-      const jsonPath = './testdata/freelancede.json'
+      const jsonPath = './testdata/multi_apply.json'
       //const jsonPath = './testdata/duplicates.json'
       const testDataPath = path.join(__dirname, jsonPath);
 
