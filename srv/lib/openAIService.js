@@ -45,7 +45,7 @@ const rateJobOffer = async (jobOfferText) => {
       { role: "system", content: getPrompt('rate') },
       { role: "user", content: jobOfferText }
     ],
-    model: "gpt-4o-2024-08-06",
+    model: "gpt-4o",
     max_tokens: 2500,
     temperature: 0.2,
     response_format: zodResponseFormat(comparisonSchema, "comparison"),
@@ -92,9 +92,9 @@ const standardizeJobOffer = async (jobOfferText) => {
         { role: "system", content: getPrompt('format') },
         { role: "user", content: jobOfferText }
       ],
-      model: "gpt-4o-2024-08-06",
+      model: "gpt-4o",
       response_format: zodResponseFormat(jobOfferSchema, "job_offer"),
-      max_tokens: 2024,
+      max_tokens: 4096,
       temperature: 0.2,
     });
 
@@ -150,7 +150,7 @@ const compareCVWithJob = async (cv, job) => {
       { role: "user", content: `Consultant CV: ${JSON.stringify(cv, null, 2)}\n\nStellenausschreibung: ${JSON.stringify(job, null, 2)}` }
     ],
     response_format: zodResponseFormat(matchingSchema, "matching"),
-    model: "gpt-4o-2024-08-06",
+    model: "gpt-4o",
     max_tokens: 1000,
     temperature: 0.2,
   });
@@ -175,7 +175,7 @@ const classifyEmail = async (emailText) => {
       { role: "system", content: getPrompt('classify') },
       { role: "user", content: emailText }
     ],
-    model: "gpt-4o-2024-08-06",
+    model: "gpt-4o",
     max_tokens: 3000,
     temperature: 0.2,
     response_format: zodResponseFormat(emailClassificationSchema, "email_classification"),
@@ -196,7 +196,7 @@ const generateCoverLetter = async (cv, standardizedJobOffer) => {
       { role: "system", content: getPrompt('coverletter') },
       { role: "user", content: `Consultant CV: ${JSON.stringify(cv, null, 2)}\n\nStellenausschreibung: ${JSON.stringify(standardizedJobOffer, null, 2)}` }
     ],
-    model: "gpt-4o-2024-08-06",
+    model: "gpt-4o",
     max_tokens: 2000,
     temperature: 0.2,
     response_format: zodResponseFormat(coverLetter, "cover_letter"),
