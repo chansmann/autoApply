@@ -51,4 +51,43 @@ const getConsultantPDF = async (employeeID) => {
   }
 };
 
-module.exports = { getConsultantPDF };
+// Funktion zum Abrufen des DOCX (Word-Dokument) 
+const getConsultantWordDocx = async (employeeID) => {
+  try {
+    // OAuth-Token abrufen
+    const token = await getOAuthToken();
+
+    // OData Anfrage-Objekt
+    const oData = {
+      employeeID: employeeID,
+      anonymous: false,
+      ruffanonymous: false,
+      employeeanonymous: false
+    };
+
+    // Aufruf des Endpunkts zum Generieren des Word-Dokuments
+    const response = await axios.post(
+      'https://ruff-consult-rcaws-employeeprofile-prod-employeeprofile-srv.cfapps.eu10.hana.ondemand.com/v2/browse/generateDocx',
+      {
+        data: JSON.stringify(oData),
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      }
+    );
+
+    // Rückgabe des Base64-kodierten DOCX (Word) Dokuments
+    return response.data.d.generateDocx;
+  } catch (error) {
+    console.error("Error generating Word DOCX:", error);
+    throw new Error('Fehler beim Generieren des Word-Dokuments');
+  }
+};
+
+
+
+
+module.exports = { getConsultantPDF, getConsultantWordDocx };

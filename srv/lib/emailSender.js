@@ -1,9 +1,9 @@
 const { Client } = require('@microsoft/microsoft-graph-client');
 require('isomorphic-fetch');
 const { getAccessToken } = require('./auth');
-const { getConsultantPDF } = require('./pdfReceiver');
+const { getConsultantPDF, getConsultantWordDocx } = require('./fileReceiver');
 
-const createDraftEmailWithAttachment = async (to, subject, htmlContent, pdfBase64, fileName, jobOfferText = '', job_match_percentage) => {
+const createDraftEmailWithAttachment = async (to, subject, htmlContent, pdfBase64, docxBase64, fileName, jobOfferText = '', job_match_percentage) => {
   const accessToken = await getAccessToken();
 
   const client = Client.init({
@@ -25,7 +25,7 @@ const createDraftEmailWithAttachment = async (to, subject, htmlContent, pdfBase6
     },   
     from: {
         emailAddress: {
-          address: 'anke.trindler@ruffconsult.de'
+          address: 'nina.berger@ruffconsult.de'
         }
       },
     toRecipients: [
@@ -45,7 +45,7 @@ const createDraftEmailWithAttachment = async (to, subject, htmlContent, pdfBase6
     replyTo: [
       {
         emailAddress: {
-          address: 'anke.trindler@ruffconsult.de'
+          address: 'nina.berger@ruffconsult.de'
         }
       }
     ],
@@ -55,6 +55,12 @@ const createDraftEmailWithAttachment = async (to, subject, htmlContent, pdfBase6
         name: `${fileName}.pdf`,
         contentType: 'application/pdf',
         contentBytes: pdfBase64
+      },
+      {
+        '@odata.type': '#microsoft.graph.fileAttachment',
+        name: `${fileName}.docx`,
+        contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        contentBytes: docxBase64
       }
     ]
   };
@@ -88,16 +94,18 @@ const sendEmailWithCV = async (employeeID, recipientEmail, emailSubject, emailCo
   try {
     // 1. Abrufen des PDFs
     let pdfBase64 = await getConsultantPDF(employeeID);
+    let docxBase64 = await getConsultantWordDocx(employeeID);
 
     // 2. Erstellen des Dateinamens
     const fileName = `Projektprofil_${new Date().toISOString().split('T')[0]}`;
 
     // 3. Draft mit Anhang erstellen
-    const draftId = await createDraftEmailWithAttachment(recipientEmail, emailSubject, emailContent, pdfBase64, fileName, jobOfferText, job_match_percentage);
+    const draftId = await createDraftEmailWithAttachment(recipientEmail, emailSubject, emailContent, pdfBase64, docxBase64, fileName, jobOfferText, job_match_percentage);
 
     pdfBase64 = null;
+    docxBase64 = null;
     
-    if (recipientEmail != 'anke.trindler@ruffconsult.de') {
+    if (recipientEmail != 'nina.berger@ruffconsult.de') {
       // 4. Versenden der Mail
       if (!test_mode && send) {
         await sendDraftEmail(draftId);
