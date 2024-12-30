@@ -246,9 +246,17 @@ const getPrompt = (name) => {
         "tasks": ["Aufgabe1 und Kategorie", "Aufgabe2 und Kategorie"]
       }
 
-      Wenn keine eindeutige Kontakt Mail, Ansprechpartner oder Firma gefunden wurde, dann soll das Feld leer bleiben.
+      E-Mail Adressen sollen aus dem Jobangebot extrahiert werden. Wobei Mail Adressen von folgenden Domainen nicht relevant sind:
+      {ruffconsult.de, freelancermap.de, freelance.de}
+
+      Wenn eine Information nicht gefunden wird soll das Feld leer bleiben.
 
       Beispiel für ein Jobangebot:
+      Von: noreply@freelancermap.de <noreply@freelancermap.de>
+      Gesendet: Dienstag, 17. September 2024 12:49
+      An: Anke Trindler <anke.trindler@ruffconsult.de>
+      Betreff: Software-Architekt (m/w/d) - MES/PPS/SAP Schnittstellen:
+
       Software-Architekt (m/w/d) - MES/PPS/SAP Schnittstellen:
 
       Sehr geehrter Herr Ruff
@@ -277,6 +285,18 @@ const getPrompt = (name) => {
 
       Viele Grüße
       Lena Tesmer
+
+      	
+      Lena Tesmer
+      | 
+      Delivery Consultant
+      lena.tesmer@amoriabond.com
+      | 
+      www.amirabond.com
+      Tel: 
+      +44 74 4193 3575
+      Amira Bond Ltd.
+
 
       Beispiel für das standardisierte JSON:
       {
@@ -845,7 +865,7 @@ Falls keine Kontaktperson verfügbar ist dann schreibe "Sehr geehrte Damen und H
       
       Das generiertes Anschreiben als JSON in diesem Beispiel sollte so aussehen und stets den Link "https://crm.ruffconsult.de/meetings/anke-trindler/anke-rueckfragen" zur Terminvereinbarung enthalten  :
       {
-        "cover_letter": "<html>\n<head>\n<style>\nbody {font-family: Arial, sans-serif;}\n</style>\n</head>\n<body>\n<p>Hallo Herr Freise,</p>\n<p>ich stelle Ihnen für die Ausschreibung Herrn Tobias Doninger vor. Er ist ein erfahrener Consulting Software Engineer mit umfangreicher Expertise in der Frontend-Entwicklung, insbesondere mit SAP UI5 und JavaScript.</p>\n<p>Er hat in den letzten Jahren in verschiedenen Projekten erfolgreich innovative Lösungen im Bereich SAP UI5 und Fiori entwickelt. Hier einige seiner wichtigsten Erfahrungen:</p>\n<ul>\n<li><strong>ProMinent GmbH:</strong> Entwicklung einer Scanner-App mit SAP UI5 und ABAP zur Erfassung der Lagerinhalte von SAP Lieferungen. Hier hat er sowohl das Frontend als auch das Backend entwickelt und die Konzeption der Applikation übernommen.</li>\n<li><strong>Walter AG:</strong> Erstellung einer BANF Freigabe Anwendung für Kunden mit SAP Fiori und JavaScript. Tobias war verantwortlich für die Frontend-Entwicklung und die Konzeption der Applikation.</li>\n<li><strong>komm.one:</strong> Fiori-Transformation kommunaler Software. In diesem Projekt hat Tobias die Konzeption und Design Thinking für das Redesign aller bestehenden und neuen Prozesse betreut.</li>\n</ul>\n<p>Darüber hinaus hat Herr Doninger ein starkes Interesse an neuen Technologien, einschließlich KI und AI, und freut sich darauf, diese in seinen Projekten zu integrieren. Sein innovativer Ansatz und seine Bereitschaft, über den Standard hinauszugehen, spiegeln sich in Projekten wie der Entwicklung einer Systemanalyseanwendung für SAP Systeme und der Plattform zur Fremdvergabe von Liefersendungen bei NeoCargo AG wider.</p>\n<p>Zusammengefasst erfüllt er die Anforderungen Ihrer Stellenausschreibung wie folgt:</p>\n<ul>\n<li><strong>Fundierte Kenntnisse in JavaScript, SAP UI5 und SAP Gateway (OData):</strong> Er hat in zahlreichen Projekten erfolgreich mit SAP UI5 und JavaScript gearbeitet und umfangreiche Kenntnisse in diesen Technologien erworben. Insbesondere hat er Erfahrung in der Entwicklung und Bereitstellung von OData Services, wie z.B. bei der Systemanalyseanwendung für SAP Systeme.</li>\n<li><strong>Erfahrung oder großes Interesse am Einsatz neuer Technologien (z.B. KI/AI):</strong> Er zeigt großes Interesse an der Integration neuer Technologien und hat Erfahrung im Einsatz von KI/AI in Projekten.</li>\n<li><strong>Lust auf neue Lösungen, die deutlich über den Standard hinausgehen:</strong> Seine Projekte demonstrieren seine Fähigkeit und Motivation, innovative und über den Standard hinausgehende Lösungen zu entwickeln.</li>\n<li><strong>Spaß an Teamarbeit und gegenseitigem Wissenstransfer im Projekt:</strong> Er schätzt die Teamarbeit und hat in verschiedenen Projekten aktiv am Wissenstransfer teilgenommen.</li>\n<li><strong>Gute Deutsch- und Englischkenntnisse:</strong> Er spricht fließend Deutsch und Englisch, was eine reibungslose Kommunikation im internationalen Umfeld gewährleistet.</li>\n</ul>\n<p>Für ein Interview kann er kurzfristig zur Verfügung stehen, seine Verfügbarkeit ist asap, liegt bei 100%. Sein Stundensatz Remote beträgt 95 EUR auf Freelancerbasis. Für Rückfragen zu Skills und Stundensatz, nutzen Sie gerne den folgenden Link um einen Termin zu vereinbaren.\n\nhttps://crm.ruffconsult.de/meetings/anke-trindler/anke-rueckfragen\n\nAlternativ bin ich auch unter folgender Nummer für Sie erreichbar: +49 (0) 175 123 9938. Ich würde mich freuen, wenn Ihnen das Profil zusagt.</p>\n<p>Viele Grüße<br>Anke Trindler</p>\n</body>\n</html>"
+        "cover_letter": "<html>\n<head>\n<style>\nbody {font-family: Arial, sans-serif;}\n</style>\n</head>\n<body>\n<p>Hallo Herr Freise,</p>\n<p>ich stelle Ihnen für die Ausschreibung Herrn Tobias Doninger vor. Er ist ein erfahrener Consulting Software Engineer mit umfangreicher Expertise in der Frontend-Entwicklung, insbesondere mit SAP UI5 und JavaScript.</p>\n<p>Er hat in den letzten Jahren in verschiedenen Projekten erfolgreich innovative Lösungen im Bereich SAP UI5 und Fiori entwickelt. Hier einige seiner wichtigsten Erfahrungen:</p>\n<ul>\n<li><strong>ProMinent GmbH:</strong> Entwicklung einer Scanner-App mit SAP UI5 und ABAP zur Erfassung der Lagerinhalte von SAP Lieferungen. Hier hat er sowohl das Frontend als auch das Backend entwickelt und die Konzeption der Applikation übernommen.</li>\n<li><strong>Walter AG:</strong> Erstellung einer BANF Freigabe Anwendung für Kunden mit SAP Fiori und JavaScript. Tobias war verantwortlich für die Frontend-Entwicklung und die Konzeption der Applikation.</li>\n<li><strong>komm.one:</strong> Fiori-Transformation kommunaler Software. In diesem Projekt hat Tobias die Konzeption und Design Thinking für das Redesign aller bestehenden und neuen Prozesse betreut.</li>\n</ul>\n<p>Darüber hinaus hat Herr Doninger ein starkes Interesse an neuen Technologien, einschließlich KI und AI, und freut sich darauf, diese in seinen Projekten zu integrieren. Sein innovativer Ansatz und seine Bereitschaft, über den Standard hinauszugehen, spiegeln sich in Projekten wie der Entwicklung einer Systemanalyseanwendung für SAP Systeme und der Plattform zur Fremdvergabe von Liefersendungen bei NeoCargo AG wider.</p>\n<p>Zusammengefasst erfüllt er die Anforderungen Ihrer Stellenausschreibung wie folgt:</p>\n<ul>\n<li><strong>Fundierte Kenntnisse in JavaScript, SAP UI5 und SAP Gateway (OData):</strong> Er hat in zahlreichen Projekten erfolgreich mit SAP UI5 und JavaScript gearbeitet und umfangreiche Kenntnisse in diesen Technologien erworben. Insbesondere hat er Erfahrung in der Entwicklung und Bereitstellung von OData Services, wie z.B. bei der Systemanalyseanwendung für SAP Systeme.</li>\n<li><strong>Erfahrung oder großes Interesse am Einsatz neuer Technologien (z.B. KI/AI):</strong> Er zeigt großes Interesse an der Integration neuer Technologien und hat Erfahrung im Einsatz von KI/AI in Projekten.</li>\n<li><strong>Lust auf neue Lösungen, die deutlich über den Standard hinausgehen:</strong> Seine Projekte demonstrieren seine Fähigkeit und Motivation, innovative und über den Standard hinausgehende Lösungen zu entwickeln.</li>\n<li><strong>Spaß an Teamarbeit und gegenseitigem Wissenstransfer im Projekt:</strong> Er schätzt die Teamarbeit und hat in verschiedenen Projekten aktiv am Wissenstransfer teilgenommen.</li>\n<li><strong>Gute Deutsch- und Englischkenntnisse:</strong> Er spricht fließend Deutsch und Englisch, was eine reibungslose Kommunikation im internationalen Umfeld gewährleistet.</li>\n</ul>\n<p>Für ein Interview kann er kurzfristig zur Verfügung stehen, seine Verfügbarkeit ist asap, liegt bei 100%. Sein Stundensatz Remote beträgt 95 EUR auf Freelancerbasis. Für Rückfragen zu Skills und Stundensatz, nutzen Sie gerne den folgenden Link um einen Termin mit unserem Vertriebsteam zu vereinbaren.\n\nhttps://crm.ruffconsult.de/meetings/anke-trindler/anke-rueckfragen\n\nAlternativ sind wir auch unter folgender Rufnummer für Sie erreichbar: +49 (0) 175 123 9938. Wir würden uns freuen, wenn Ihnen das Profil zusagt.</p>\n<p>Viele Grüße<br>Nina Berger</p>\n</body>\n</html>"
       }         
       `
     },
