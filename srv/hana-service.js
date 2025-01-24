@@ -1,30 +1,43 @@
-const cds = require('@sap/cds');
-
+const cds = require("@sap/cds");
 
 const getEmployeeProfiles = async () => {
+  const db = await cds.connect.to("db"); // Verbindung zur Datenbank herstellen
+  const {
+    Employee,
+    Employee_Project,
+    Employee_Skill,
+    Project,
+    Project_Module,
+    Project_Service,
+  } = db.entities; // Reflektierte Definitionen abrufen
 
-  const db = await cds.connect.to('db'); // Verbindung zur Datenbank herstellen
-  const { Employee, Employee_Project, Employee_Skill, Project, Project_Module, Project_Service } = db.entities; // Reflektierte Definitionen abrufen
-
-  if (!Employee || !Employee_Project || !Employee_Skill || !Project || !Project_Module || !Project_Service ) {
-    console.error('Entitäten konnten nicht geladen werden. Bitte prüfen Sie Ihre CDS-Modelldefinitionen.');
+  if (
+    !Employee ||
+    !Employee_Project ||
+    !Employee_Skill ||
+    !Project ||
+    !Project_Module ||
+    !Project_Service
+  ) {
+    console.error(
+      "Entitäten konnten nicht geladen werden. Bitte prüfen Sie Ihre CDS-Modelldefinitionen."
+    );
     return [];
   }
 
   // Alle Mitarbeiterprofile abrufen
-  const employees = await db.run(SELECT.from(Employee)
-    .columns(
-      "*",
-      "position.name as position"
-    )
-    .where({ availabilityTime: {
-      "<": 80
-    } 
-    })
+  const employees = await db.run(
+    SELECT.from(Employee)
+      .columns("*", "position.name as position")
+      .where({
+        availabilityTime: {
+          "<": 80,
+        },
+      })
   );
 
   if (!employees || employees.length === 0) {
-    console.log('No employees found');
+    console.log("No employees found");
     return [];
   }
 
@@ -68,7 +81,7 @@ const getEmployeeProfiles = async () => {
       academic_degree: employee.academic_degree,
       languages: [],
       projects: [],
-      skills: []
+      skills: [],
     };
 
     for (let i = 0; i < empPro.length; i++) {
@@ -81,7 +94,7 @@ const getEmployeeProfiles = async () => {
         until: element.until,
         hasEnd: element.hasEnd,
         services: [],
-        modules: []
+        modules: [],
       };
 
       const proMod = await db.run(
@@ -90,10 +103,8 @@ const getEmployeeProfiles = async () => {
           .where({ project_ID: element.projectID })
       );
 
-
-
       if (proMod && proMod.length > 0) {
-        project.modules.push(...proMod.map(mod => mod.name));
+        project.modules.push(...proMod.map((mod) => mod.name));
       }
 
       const proSer = await db.run(
@@ -103,7 +114,7 @@ const getEmployeeProfiles = async () => {
       );
 
       if (proSer && proSer.length > 0) {
-        project.services.push(...proSer.map(ser => ser.name));
+        project.services.push(...proSer.map((ser) => ser.name));
       }
 
       /*       const proSki = await db.run(
@@ -138,8 +149,10 @@ const getEmployeeProfiles = async () => {
   };
 
   // JSON für alle Mitarbeiter generieren
-  const employeeProfiles = await Promise.all(employees.map(employee => generateEmployeeJSON(employee)));
-  console.log('Employee profiles fetched!');
+  const employeeProfiles = await Promise.all(
+    employees.map((employee) => generateEmployeeJSON(employee))
+  );
+  console.log("Employee profiles fetched!");
   return employeeProfiles;
 };
 

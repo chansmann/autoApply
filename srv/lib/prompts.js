@@ -1,10 +1,8 @@
-
-
 const getPrompt = (name) => {
   let aPrompts = [
     {
       name: "rate",
-      prompt: `Beurteile jede Stelle die du vom User erhaltest unter folgenden Kriterien:
+      prompt: `Beurteile jede Stelle die du vom User erhaltest, ob das Unternehmen die Stelle belegen kann, unter folgenden Kriterien:
       Das Skill Portfolio unseres Unternehmens mit prozentualem Anteil unter den angestellten Consultants sieht wie folgt aus:
       json
       {
@@ -203,16 +201,7 @@ const getPrompt = (name) => {
 
       {
         "reasons": {
-          "SAP_focus": 80,
-          "remote_option": 90,
-          "technology_stack": 75,
-          "duration": 85,
-          "occupancy_rate": 80,
-          "language_fit": 70,
-          "methodology_fit": 80,
-          "overall_relevance": 80
-        },
-        "detailed_feedback": {
+          "detailed_feedback": {
           "SAP_focus": "Das Projekt ist auf den Einsatz von SAP Technologie ausgelegt.",
           "remote_option": "Das Projekt erlaubt Remote-Arbeit, was den Anforderungen entspricht.",
           "technology_stack": "Der Technologiestack passt gut zu dem Fähigkeiten Portfolio des Unternehmens .",
@@ -222,8 +211,17 @@ const getPrompt = (name) => {
           "methodology_fit": "Es werden keine Methoden erwähnt welche im Unternehmen nicht vorhanden sind.",
           "overall_relevance": "Die Gesamtübereinstimmung ist hoch, da die meisten Anforderungen erfüllt werden."
         },
+          "SAP_focus": 80,
+          "remote_option": 90,
+          "technology_stack": 75,
+          "duration": 85,
+          "occupancy_rate": 80,
+          "language_fit": 70,
+          "methodology_fit": 80,
+          "overall_relevance": 80
+        },
         "job_match_percentage": 80,
-      }`
+      }`,
     },
     {
       name: "format",
@@ -867,7 +865,7 @@ Falls keine Kontaktperson verfügbar ist dann schreibe "Sehr geehrte Damen und H
       {
         "cover_letter": "<html>\n<head>\n<style>\nbody {font-family: Arial, sans-serif;}\n</style>\n</head>\n<body>\n<p>Hallo Herr Freise,</p>\n<p>ich stelle Ihnen für die Ausschreibung Herrn Tobias Doninger vor. Er ist ein erfahrener Consulting Software Engineer mit umfangreicher Expertise in der Frontend-Entwicklung, insbesondere mit SAP UI5 und JavaScript.</p>\n<p>Er hat in den letzten Jahren in verschiedenen Projekten erfolgreich innovative Lösungen im Bereich SAP UI5 und Fiori entwickelt. Hier einige seiner wichtigsten Erfahrungen:</p>\n<ul>\n<li><strong>ProMinent GmbH:</strong> Entwicklung einer Scanner-App mit SAP UI5 und ABAP zur Erfassung der Lagerinhalte von SAP Lieferungen. Hier hat er sowohl das Frontend als auch das Backend entwickelt und die Konzeption der Applikation übernommen.</li>\n<li><strong>Walter AG:</strong> Erstellung einer BANF Freigabe Anwendung für Kunden mit SAP Fiori und JavaScript. Tobias war verantwortlich für die Frontend-Entwicklung und die Konzeption der Applikation.</li>\n<li><strong>komm.one:</strong> Fiori-Transformation kommunaler Software. In diesem Projekt hat Tobias die Konzeption und Design Thinking für das Redesign aller bestehenden und neuen Prozesse betreut.</li>\n</ul>\n<p>Darüber hinaus hat Herr Doninger ein starkes Interesse an neuen Technologien, einschließlich KI und AI, und freut sich darauf, diese in seinen Projekten zu integrieren. Sein innovativer Ansatz und seine Bereitschaft, über den Standard hinauszugehen, spiegeln sich in Projekten wie der Entwicklung einer Systemanalyseanwendung für SAP Systeme und der Plattform zur Fremdvergabe von Liefersendungen bei NeoCargo AG wider.</p>\n<p>Zusammengefasst erfüllt er die Anforderungen Ihrer Stellenausschreibung wie folgt:</p>\n<ul>\n<li><strong>Fundierte Kenntnisse in JavaScript, SAP UI5 und SAP Gateway (OData):</strong> Er hat in zahlreichen Projekten erfolgreich mit SAP UI5 und JavaScript gearbeitet und umfangreiche Kenntnisse in diesen Technologien erworben. Insbesondere hat er Erfahrung in der Entwicklung und Bereitstellung von OData Services, wie z.B. bei der Systemanalyseanwendung für SAP Systeme.</li>\n<li><strong>Erfahrung oder großes Interesse am Einsatz neuer Technologien (z.B. KI/AI):</strong> Er zeigt großes Interesse an der Integration neuer Technologien und hat Erfahrung im Einsatz von KI/AI in Projekten.</li>\n<li><strong>Lust auf neue Lösungen, die deutlich über den Standard hinausgehen:</strong> Seine Projekte demonstrieren seine Fähigkeit und Motivation, innovative und über den Standard hinausgehende Lösungen zu entwickeln.</li>\n<li><strong>Spaß an Teamarbeit und gegenseitigem Wissenstransfer im Projekt:</strong> Er schätzt die Teamarbeit und hat in verschiedenen Projekten aktiv am Wissenstransfer teilgenommen.</li>\n<li><strong>Gute Deutsch- und Englischkenntnisse:</strong> Er spricht fließend Deutsch und Englisch, was eine reibungslose Kommunikation im internationalen Umfeld gewährleistet.</li>\n</ul>\n<p>Für ein Interview kann er kurzfristig zur Verfügung stehen, seine Verfügbarkeit ist asap, liegt bei 100%. Sein Stundensatz Remote beträgt 95 EUR auf Freelancerbasis. Für Rückfragen zu Skills und Stundensatz, nutzen Sie gerne den folgenden Link um einen Termin mit unserem Vertriebsteam zu vereinbaren.\n\nhttps://crm.ruffconsult.de/meetings/anke-trindler/anke-rueckfragen\n\nAlternativ sind wir auch unter folgender Rufnummer für Sie erreichbar: +49 (0) 175 123 9938. Wir würden uns freuen, wenn Ihnen das Profil zusagt.</p>\n<p>Viele Grüße<br>Nina Berger</p>\n</body>\n</html>"
       }         
-      `
+      `,
     },
     {
       name: "match",
@@ -1683,7 +1681,7 @@ Falls keine Kontaktperson verfügbar ist dann schreibe "Sehr geehrte Damen und H
         },
        "overall_match_percentage": 69,
       }
-      `
+      `,
     },
     {
       name: "classify",
@@ -1760,10 +1758,10 @@ Falls keine Kontaktperson verfügbar ist dann schreibe "Sehr geehrte Damen und H
     ], 
     "begründung": "Erklärung wie es zu der Entscheidung kommt.",
     "ergebnis": "Fallnummer als Integer", 
-    }`
-    }]
-  return aPrompts.find(element => element.name == name).prompt
-
+    }`,
+    },
+  ];
+  return aPrompts.find((element) => element.name == name).prompt;
 };
 
 module.exports = { getPrompt };

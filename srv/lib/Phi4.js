@@ -43,6 +43,7 @@ const rateJobOffer = async (jobOfferText) => {
   });
 
   try {
+    console.log(`rateJobOffer start`);
     const startTime = performance.now();
     const completion = await ollama.chat({
       model: "phi4",
@@ -51,34 +52,20 @@ const rateJobOffer = async (jobOfferText) => {
         { role: "user", content: jobOfferText },
       ],
       request_timeout: 1000000,
+      options: { temperature: 0.2 },
       format: zodToJsonSchema(comparisonSchema),
     });
     const endTime = performance.now();
     const durationPhi4 = (endTime - startTime) / 1000;
     console.log(`Request to Phi4 took ${durationPhi4} seconds`);
-    console.log("Oh OK:", completion);
-    const response = completion.message.content;
 
-    return JSON.parse(response);
+    const response = JSON.parse(completion.message.content);
+    console.log("Oh OK:", response);
+    return response;
   } catch (error) {
     console.log("Oh No:", error);
     return;
   }
-
-  /*   const completion = await openai.beta.chat.completions.parse({
-    messages: [
-      { role: "system", content: getPrompt("rate") },
-      { role: "user", content: jobOfferText },
-    ],
-    model: "gpt-4o",
-    max_tokens: 2500,
-    temperature: 0.2,
-    response_format: zodToJsonSchema(comparisonSchema, "comparison"),
-  });
-
-  const response = completion.choices[0].message.parsed;
-
-  return response; */
 };
 
 const standardizeJobOffer = async (jobOfferText) => {
@@ -115,6 +102,7 @@ const standardizeJobOffer = async (jobOfferText) => {
     ),
   });
   try {
+    console.log(`standardizeJobOffer start`);
     const startTime = performance.now();
     const completion = await ollama.chat({
       model: "phi4",
@@ -123,34 +111,20 @@ const standardizeJobOffer = async (jobOfferText) => {
         { role: "user", content: jobOfferText },
       ],
       request_timeout: 1000000,
-      format: zodToJsonSchema(comparisonSchema),
+      options: { temperature: 0.2 },
+      format: zodToJsonSchema(jobOfferSchema),
     });
     const endTime = performance.now();
     const durationPhi4 = (endTime - startTime) / 1000;
     console.log(`Request to Phi4 took ${durationPhi4} seconds`);
-    console.log("Oh OK:", completion);
-    const response = completion.message.content;
 
-    return JSON.parse(response);
+    const response = JSON.parse(completion.message.content);
+    console.log("Oh OK:", response);
+    return response;
   } catch (error) {
     console.log("Oh No:", error);
     return;
   }
-
-  /*   try {
-    const completion = await openai.beta.chat.completions.parse({
-      messages: [
-        { role: "system", content: getPrompt("format") },
-        { role: "user", content: jobOfferText },
-      ],
-      model: "gpt-4o",
-      response_format: zodResponseFormat(jobOfferSchema, "job_offer"),
-      max_tokens: 4096,
-      temperature: 0.2,
-    });
-
-    const response = completion.choices[0].message.parsed;
- */
 };
 
 const compareCVWithJob = async (cv, job) => {
@@ -187,20 +161,31 @@ const compareCVWithJob = async (cv, job) => {
     }),
     overall_match_percentage: z.number(),
   });
-
-  const completion = await openai.beta.chat.completions.parse({
+  console.log(`compareCVWithJob start`);
+  const startTime = performance.now();
+  const completion = await ollama.chat({
+    model: "phi4",
     messages: [
       { role: "system", content: getPrompt("match") },
-      { role: "user", content: `Consultant CV: ${JSON.stringify(cv, null, 2)}\n\nStellenausschreibung: ${JSON.stringify(job, null, 2)}` },
+      {
+        role: "user",
+        content: `Consultant CV: ${JSON.stringify(
+          cv,
+          null,
+          2
+        )}\n\nStellenausschreibung: ${JSON.stringify(job, null, 2)}`,
+      },
     ],
-    response_format: zodResponseFormat(matchingSchema, "matching"),
-    model: "gpt-4o",
-    max_tokens: 1000,
-    temperature: 0.2,
+    request_timeout: 1000000,
+    options: { temperature: 0.2 },
+    format: zodToJsonSchema(matchingSchema),
   });
+  const endTime = performance.now();
+  const durationPhi4 = (endTime - startTime) / 1000;
+  console.log(`Request to Phi4 took ${durationPhi4} seconds`);
 
-  const response = completion.choices[0].message.parsed;
-
+  const response = JSON.parse(completion.message.content);
+  console.log("Oh OK:", response);
   return response;
 };
 
@@ -216,6 +201,7 @@ const classifyEmail = async (emailText) => {
     ergebnis: z.number(),
   });
   try {
+    console.log(`classifyEmail start`);
     const startTime = performance.now();
     const completion = await ollama.chat({
       model: "phi4",
@@ -224,51 +210,62 @@ const classifyEmail = async (emailText) => {
         { role: "user", content: emailText },
       ],
       request_timeout: 1000000,
+      options: { temperature: 0.2 },
       format: zodToJsonSchema(emailClassificationSchema),
     });
     const endTime = performance.now();
     const durationPhi4 = (endTime - startTime) / 1000;
     console.log(`Request to Phi4 took ${durationPhi4} seconds`);
-    console.log("Oh OK:", completion);
-    const response = completion.message.content;
 
-    return JSON.parse(response);
+    const response = JSON.parse(completion.message.content);
+    console.log("Oh OK:", response);
+    return response;
   } catch (error) {
     console.log("Oh No:", error);
     return;
   }
-
-  /*   const completion = await openai.beta.chat.completions.parse({
-    messages: [
-      { role: "system", content: getPrompt("classify") },
-      { role: "user", content: emailText },
-    ],
-    model: "gpt-4o",
-    max_tokens: 3000,
-    temperature: 0.2,
-    response_format: zodResponseFormat(emailClassificationSchema, "email_classification"),
-  }); */
 };
 
 const generateCoverLetter = async (cv, standardizedJobOffer) => {
   const coverLetter = z.object({
     cover_letter: z.string(),
   });
-
-  const completion = await openai.beta.chat.completions.parse({
+  console.log(`generateCoverLetter start`);
+  const startTime = performance.now();
+  const completion = await ollama.chat({
+    model: "phi4",
     messages: [
       { role: "system", content: getPrompt("coverletter") },
-      { role: "user", content: `Consultant CV: ${JSON.stringify(cv, null, 2)}\n\nStellenausschreibung: ${JSON.stringify(standardizedJobOffer, null, 2)}` },
+      {
+        role: "user",
+        content: `Consultant CV: ${JSON.stringify(
+          cv,
+          null,
+          2
+        )}\n\nStellenausschreibung: ${JSON.stringify(
+          standardizedJobOffer,
+          null,
+          2
+        )}`,
+      },
     ],
-    model: "gpt-4o",
-    max_tokens: 2000,
-    temperature: 0.2,
-    response_format: zodResponseFormat(coverLetter, "cover_letter"),
+    request_timeout: 1000000,
+    options: { temperature: 0.2 },
+    format: zodToJsonSchema(coverLetter),
   });
+  const endTime = performance.now();
+  const durationPhi4 = (endTime - startTime) / 1000;
+  console.log(`Request to Phi4 took ${durationPhi4} seconds`);
 
-  const response = completion.choices[0].message.parsed;
-
+  const response = JSON.parse(completion.message.content);
+  console.log("Oh OK:", response);
   return response;
 };
 
-module.exports = { standardizeJobOffer, rateJobOffer, compareCVWithJob, classifyEmail, generateCoverLetter };
+module.exports = {
+  standardizeJobOffer,
+  rateJobOffer,
+  compareCVWithJob,
+  classifyEmail,
+  generateCoverLetter,
+};
