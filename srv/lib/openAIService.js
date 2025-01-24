@@ -1,21 +1,19 @@
 // lib/openAIService.js
 /* import OpenAI from "openai"; */
-const { OpenAI } = require('openai');
-const { getPrompt } = require('./prompts');
+const { OpenAI } = require("openai");
+const { getPrompt } = require("./prompts");
 
-const { zodResponseFormat } = require('openai/helpers/zod');
-const { z } = require('zod');
+const { zodResponseFormat } = require("openai/helpers/zod");
+const { z } = require("zod");
 /* const { Configuration, OpenAIApi } = require('openai'); */
 
 const openai = new OpenAI({
   organization: process.env.OPENAI_ORG_ID,
   project: process.env.OPENAI_PROJECT_ID,
-  apiKey: process.env.OPENAI_API_KEY
+  apiKey: process.env.OPENAI_API_KEY,
 });
 
-
 const rateJobOffer = async (jobOfferText) => {
-
   const comparisonSchema = z.object({
     reasons: z.object({
       SAP_focus: z.number(),
@@ -25,7 +23,7 @@ const rateJobOffer = async (jobOfferText) => {
       occupancy_rate: z.number(),
       language_fit: z.number(),
       methodology_fit: z.number(),
-      overall_relevance: z.number()
+      overall_relevance: z.number(),
     }),
     detailed_feedback: z.object({
       SAP_focus: z.string(),
@@ -35,15 +33,15 @@ const rateJobOffer = async (jobOfferText) => {
       occupancy_rate: z.string(),
       language_fit: z.string(),
       methodology_fit: z.string(),
-      overall_relevance: z.string()
+      overall_relevance: z.string(),
     }),
-    job_match_percentage: z.number()
+    job_match_percentage: z.number(),
   });
 
   const completion = await openai.beta.chat.completions.parse({
     messages: [
-      { role: "system", content: getPrompt('rate') },
-      { role: "user", content: jobOfferText }
+      { role: "system", content: getPrompt("rate") },
+      { role: "user", content: jobOfferText },
     ],
     model: "gpt-4o",
     max_tokens: 2500,
@@ -56,9 +54,7 @@ const rateJobOffer = async (jobOfferText) => {
   return response;
 };
 
-
 const standardizeJobOffer = async (jobOfferText) => {
-
   const jobOfferSchema = z.object({
     title: z.string(),
     company: z.string().optional(),
@@ -71,26 +67,32 @@ const standardizeJobOffer = async (jobOfferText) => {
     description: z.string(),
     area: z.string(),
     contact_email: z.string().optional(),
-    languages: z.array(z.object({
-      name: z.string(),
-      value: z.number().optional()
-    })),
-    requirements: z.array(z.object({
-      name: z.string(),
-      category: z.string().optional(),
-      value: z.number().optional()
-    })),
-    tasks: z.array(z.object({
-      name: z.string(),
-      category: z.string().optional()
-    }))
+    languages: z.array(
+      z.object({
+        name: z.string(),
+        value: z.number().optional(),
+      })
+    ),
+    requirements: z.array(
+      z.object({
+        name: z.string(),
+        category: z.string().optional(),
+        value: z.number().optional(),
+      })
+    ),
+    tasks: z.array(
+      z.object({
+        name: z.string(),
+        category: z.string().optional(),
+      })
+    ),
   });
 
   try {
     const completion = await openai.beta.chat.completions.parse({
       messages: [
-        { role: "system", content: getPrompt('format') },
-        { role: "user", content: jobOfferText }
+        { role: "system", content: getPrompt("format") },
+        { role: "user", content: jobOfferText },
       ],
       model: "gpt-4o",
       response_format: zodResponseFormat(jobOfferSchema, "job_offer"),
@@ -107,47 +109,45 @@ const standardizeJobOffer = async (jobOfferText) => {
   }
 };
 
-
-
 const compareCVWithJob = async (cv, job) => {
   const matchingSchema = z.object({
     criteria: z.object({
       area_fit: z.object({
         percentage: z.number(),
-        feedback: z.string()
+        feedback: z.string(),
       }),
       SAP_focus: z.object({
         percentage: z.number(),
-        feedback: z.string()
+        feedback: z.string(),
       }),
       technology_stack: z.object({
         percentage: z.number(),
-        feedback: z.string()
+        feedback: z.string(),
       }),
       methodologies: z.object({
         percentage: z.number(),
-        feedback: z.string()
+        feedback: z.string(),
       }),
       project_experience: z.object({
         percentage: z.number(),
-        feedback: z.string()
+        feedback: z.string(),
       }),
       languages: z.object({
         percentage: z.number(),
-        feedback: z.string()
+        feedback: z.string(),
       }),
       remote_option: z.object({
         percentage: z.number(),
-        feedback: z.string()
-      })
+        feedback: z.string(),
+      }),
     }),
-    overall_match_percentage: z.number()
+    overall_match_percentage: z.number(),
   });
 
   const completion = await openai.beta.chat.completions.parse({
     messages: [
-      { role: "system", content: getPrompt('match') },
-      { role: "user", content: `Consultant CV: ${JSON.stringify(cv, null, 2)}\n\nStellenausschreibung: ${JSON.stringify(job, null, 2)}` }
+      { role: "system", content: getPrompt("match") },
+      { role: "user", content: `Consultant CV: ${JSON.stringify(cv, null, 2)}\n\nStellenausschreibung: ${JSON.stringify(job, null, 2)}` },
     ],
     response_format: zodResponseFormat(matchingSchema, "matching"),
     model: "gpt-4o",
@@ -163,22 +163,24 @@ const compareCVWithJob = async (cv, job) => {
 const classifyEmail = async (emailText) => {
   const emailClassificationSchema = z.object({
     jobausschreibung: z.boolean(),
-    urls: z.array(z.object({
-      url: z.string().optional()
-    })),
+    urls: z.array(
+      z.object({
+        url: z.string().optional(),
+      })
+    ),
     begründung: z.string(),
-    ergebnis: z.number()
+    ergebnis: z.number(),
   });
 
   const completion = await openai.beta.chat.completions.parse({
     messages: [
-      { role: "system", content: getPrompt('classify') },
-      { role: "user", content: emailText }
+      { role: "system", content: getPrompt("classify") },
+      { role: "user", content: emailText },
     ],
     model: "gpt-4o",
     max_tokens: 3000,
     temperature: 0.2,
-    response_format: zodResponseFormat(emailClassificationSchema, "email_classification"),
+    response_format: zodResponseFormat(emailClassificationSchema),
   });
 
   const response = completion.choices[0].message.parsed;
@@ -188,13 +190,13 @@ const classifyEmail = async (emailText) => {
 
 const generateCoverLetter = async (cv, standardizedJobOffer) => {
   const coverLetter = z.object({
-    cover_letter: z.string()
+    cover_letter: z.string(),
   });
 
   const completion = await openai.beta.chat.completions.parse({
     messages: [
-      { role: "system", content: getPrompt('coverletter') },
-      { role: "user", content: `Consultant CV: ${JSON.stringify(cv, null, 2)}\n\nStellenausschreibung: ${JSON.stringify(standardizedJobOffer, null, 2)}` }
+      { role: "system", content: getPrompt("coverletter") },
+      { role: "user", content: `Consultant CV: ${JSON.stringify(cv, null, 2)}\n\nStellenausschreibung: ${JSON.stringify(standardizedJobOffer, null, 2)}` },
     ],
     model: "gpt-4o",
     max_tokens: 2000,
@@ -206,7 +208,5 @@ const generateCoverLetter = async (cv, standardizedJobOffer) => {
 
   return response;
 };
-
-
 
 module.exports = { standardizeJobOffer, rateJobOffer, compareCVWithJob, classifyEmail, generateCoverLetter };

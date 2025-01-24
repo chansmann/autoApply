@@ -23,8 +23,10 @@
     "isomorphic-fetch": "^3.0.0",
     "mailparser": "^3.7.1",
     "node-cron": "^3.0.3",
+    "ollama": "^0.5.12",
     "openai": "^4.55.0",
-    "zod": "^3.23.8"
+    "zod": "^3.23.8",
+    "zod-to-json-schema": "^3.24.1"
   },
   "devDependencies": {
     "@cap-js/sqlite": "^1.7.3",
