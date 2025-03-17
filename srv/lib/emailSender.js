@@ -12,22 +12,22 @@ const createDraftEmailWithAttachment = async (to, subject, htmlContent, pdfBase6
     }
   });
 
-    // Füge den Jobangebotstext an, wenn er vorhanden ist, und trenne mit drei Leerzeilen
-    if (jobOfferText) {
-      htmlContent += '<br><br><br>' + jobOfferText.replace(/\n/g, '<br>') + '<br>Für diese Ausschreibung wurde eine Übereinstimmung ermittelt von: ' + job_match_percentage + '%';
-    }
+  // Füge den Jobangebotstext an, wenn er vorhanden ist, und trenne mit drei Leerzeilen
+  if (jobOfferText) {
+    htmlContent += '<br><br><br>' + jobOfferText.replace(/\n/g, '<br>') + '<br>Für diese Ausschreibung wurde eine Übereinstimmung ermittelt von: ' + job_match_percentage + '%';
+  }
 
   const message = {
     subject: subject,
     body: {
       contentType: 'HTML',
       content: htmlContent
-    },   
+    },
     from: {
-        emailAddress: {
-          address: 'nina.berger@ruffconsult.de'
-        }
-      },
+      emailAddress: {
+        address: 'nina.berger@ruffconsult.de'
+      }
+    },
     toRecipients: [
       {
         emailAddress: {
@@ -96,6 +96,10 @@ const sendEmailWithCV = async (employeeID, recipientEmail, emailSubject, emailCo
     let pdfBase64 = await getConsultantPDF(employeeID);
     let docxBase64 = await getConsultantWordDocx(employeeID);
 
+    if (pdfBase64 == null || docxBase64 == null) {
+      throw new Error('PDF oder DOCX konnten nicht abgerufen werden.');
+    }
+
     // 2. Erstellen des Dateinamens
     const fileName = `Projektprofil_${new Date().toISOString().split('T')[0]}`;
 
@@ -104,7 +108,7 @@ const sendEmailWithCV = async (employeeID, recipientEmail, emailSubject, emailCo
 
     pdfBase64 = null;
     docxBase64 = null;
-    
+
     if (recipientEmail != 'nina.berger@ruffconsult.de') {
       // 4. Versenden der Mail
       if (!test_mode && send) {
@@ -113,6 +117,7 @@ const sendEmailWithCV = async (employeeID, recipientEmail, emailSubject, emailCo
     }
   } catch (error) {
     console.error('Error sending email:', error);
+    throw error;
   }
 };
 

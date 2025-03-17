@@ -25,13 +25,15 @@ const consulant_rates =
 {
   ruff: 150,
   badura: 125,
-  kunzmann: 125,
   stiffel: 125,
   heckfuss: 125,
   tisch: 120,
-  hansmann: 110,
-  donninger: 100,
-  aydin: 100
+  hansmann: 120,
+  donninger: 110,
+  aydin: 110,
+  schwendemann: 100,
+  chahrour: 100,
+  houbbi: 100
 }
 
 
@@ -93,7 +95,7 @@ const processJobOffer = async (jobOfferText, originalJobOffer, testing = false, 
     const result = await rateAndMatchJobOffer(jobOfferText);
 
     // Überprüfen, ob ein passendes Ergebnis gefunden wurde
-    if (!result || !result.bestMatches || result.bestMatches.length === 0 ) {
+    if (!result || !result.bestMatches || result.bestMatches.length === 0) {
       console.log('No suitable match found.');
       return null;
     }
@@ -191,12 +193,12 @@ const processJobOffer = async (jobOfferText, originalJobOffer, testing = false, 
         deal_value = (standardizedJobOffer.duration_days * 8) * consultant_rate;
       }
     }
-    else if(bestMatches.length == 1){
+    else if (bestMatches.length == 1) {
       consultant_rate = consulant_rates[bestMatches[0].cv.surname.toLowerCase()] || 0;
       if (standardizedJobOffer.duration_days && consultant_rate) {
         deal_value = (standardizedJobOffer.duration_days * 8) * consultant_rate;
       }
-    } else{
+    } else {
       return null;
     }
 
@@ -253,16 +255,21 @@ const processJobOffer = async (jobOfferText, originalJobOffer, testing = false, 
       const coverLetter = await generateCoverLetter(match.cv, standardizedJobOffer);
 
 
-
-      await sendEmailWithCV(
-        match.cv.employee_ID,
-        standardizedJobOffer.contact_email || 'nina.berger@ruffconsult.de',
-        standardizedJobOffer.title,
-        coverLetter.cover_letter,
-        jobOfferText,
-        send,
-        match.comparison.overall_match_percentage
-      );
+      try {
+        await sendEmailWithCV(
+          match.cv.employee_ID,
+          standardizedJobOffer.contact_email || 'nina.berger@ruffconsult.de',
+          standardizedJobOffer.title,
+          coverLetter.cover_letter,
+          jobOfferText,
+          send,
+          match.comparison.overall_match_percentage
+        );
+      }
+      catch (error) {
+        console.error('Error sending mail:', error);
+        return null;
+      }
 
       if (deal && standardizedJobOffer.contact_email && send) {
         await updateHubspotDealStage(deal.id, "711023577");
@@ -302,7 +309,7 @@ const rateAndMatchJobOffer = async (jobOfferText) => {
     console.log(`Job score is ${jobRating.job_match_percentage}%`);
 
     // Überprüft, ob das Jobangebot die Mindestanforderungen erfüllt (mindestens 75% Übereinstimmung)
-    if (jobRating.job_match_percentage < 75) {
+    if (jobRating.job_match_percentage < 70) {
       console.log(`Job did not meet the threshold with a score of ${jobRating.job_match_percentage}%`);
       return null;
     }
@@ -331,7 +338,7 @@ const rateAndMatchJobOffer = async (jobOfferText) => {
 
     const bestMatches = [];
     comparisonResults.forEach((Element => {
-      if (Element.comparison.overall_match_percentage >= 80) {
+      if (Element.comparison.overall_match_percentage >= 75) {
         bestMatches.push(Element);
       }
     }));
@@ -361,7 +368,6 @@ module.exports = {
     });
 
   },
-  processMails
 };
 
 /**
@@ -369,7 +375,13 @@ module.exports = {
  */
 async function processUrls(urls, results, testing = false) {
   for (const urlObj of urls) {
-    const jobOffer = await fetchJobOfferFromURL(urlObj.url);
+    try {
+      const jobOffer = await fetchJobOfferFromURL(urlObj.url);
+    }
+    catch (error) {
+      console.error('Fehler beim Scrappen des Jobangebots:', error);
+      continue;
+    }
     const isDuplicate = isDuplicateJobTitle(jobOffer.title);
 
     if (isDuplicate) {
@@ -424,7 +436,8 @@ async function processMails(emails, testing = false) {
 
         if (classification.ergebnis === 1) { //Mail enthält mehrere Jobangebote oder ein Link ohne Beschreibung  Freelance.de sollte immer hierrein gehen
           await processUrls(classification.urls, results, testing);
-        } else if (classification.ergebnis === 2) { //Mail ist eine Nachricht mit einem Jobangebot
+        }
+        else if (classification.ergebnis === 3 || classification.ergebnis === 2) { //Mail ist eine Nachricht mit einem Jobangebot
           const cleanSubject = email.subject.replace(/^WG:\s*/i, '').trim();
 
           const isDuplicate = isDuplicateJobTitle(cleanSubject);

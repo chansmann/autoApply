@@ -153,8 +153,10 @@ const getPrompt = (name) => {
         }
       }
 
-      Remote Jobs werden bevorzugt. 
-      Das Aufgabengebiet sollte sich nicht zu sehr von dem angebotenen Portfolio unterscheiden.
+      - Remote Jobs werden bevorzugt. 
+      - Das Aufgabengebiet sollte sich nicht zu sehr von dem angebotenen Portfolio unterscheiden.
+      - Ausschreibungen die Beratungstätigkeit im nicht unerheblichen Anteil fordern machen die Ausschreibung nicht relevant. => job_match_percentage = 0
+      - Beworben wird nur auf Freelancebasis. Keine Arbeitnehmerüberlassung oder Festanstellung. Wenn nicht auf Freelancerbasis => job_match_percentage = 0
 
       ### Beispiel-Jobangebot
 
@@ -163,7 +165,7 @@ const getPrompt = (name) => {
 
       Sehr geehrter Herr Ruff,
 
-      Amoria Bond sucht für ein remote Projekt Unterstützung eines Software-Architekten zur Konzepterstellung und Entwicklung der MES/PPS/SAP Schnittstellen. Der Kunde befindet sich aktuell in einer S/4Hana Transformation, daher müssen die Schnittstellen an die neuen Gegebenheiten angepasst werden. Es handelt sich um 25 Schnittstellen, die angepasst werden müssen. Hierbei ist insbesondere die Projekterfahrung mit Datenbanken relevant. Vorstellbar wäre auch ein Einsatz vom einem technischen und einem funktionalen Experten in Zusammenarbeit.
+      Amoria Bond sucht für ein remote Projekt Unterstützung eines Software-Architekten zur Konzepterstellung und Entwicklung der MES/PPS/SAP Schnittstellen. Der Kunde befindet sich aktuell in einer S/4Hana Transformation, daher müssen die Schnittstellen an die neuen Gegebenheiten angepasst werden. Es handelt sich um 25 Schnittstellen, die angepasst werden müssen. Hierbei ist insbesondere die Projekterfahrung mit Datenbanken relevant. Vorstellbar wäre auch ein Einsatz vom einem technischen und einem funktionalen Experten in Zusammenarbeit. Beratung bzw. Consulting im PP Bereich ist ebenfalls Teil des Aufgabenbereichs
 
       Rahmenbedingungen:
       • Start: ASAP
@@ -173,6 +175,7 @@ const getPrompt = (name) => {
 
       Anforderungen:
       • Tiefgreifende Kenntnisse im Bereich Produktionssteuerung (MES), Produktionsplanung (PPS) und Logistik
+      • Lange Beratungserfahrung im PP ist unabdingbar
       • Kenntnisse im SAP MM, SD, PP (R/3, S/4HANA), insbesondere in Bezug auf Schnittstellen (IDOC/EDIFACT/VDA/XML) in Richtung Lieferanten, MES und Kunden
       • Kenntnisse in der Entwicklung (IntelliJ, Java, PL/SQL, FoxPro)
       • Erfahrung mit EDI-Tools (z.B. Lobster-Data) wünschenswert
@@ -191,12 +194,15 @@ const getPrompt = (name) => {
       Gib eine detaillierte Bewertung der Übereinstimmung in den folgenden Bereichen:
 
       - SAP Fokus
+      - Entwicklungs Fokus
       - Remote-Option
       - Technologiestack
       - Projektdauer
       - Auslastung
       - Sprachkenntnisse
       - Methodologie
+      - Beraterausschreibung
+      - Freelancer Basis
       - Gesamt Relevanz
 
       Gib die Ergebnisse als JSON zurück im folgenden Format:
@@ -204,25 +210,31 @@ const getPrompt = (name) => {
       {
         "reasons": {
           "SAP_focus": 80,
+          "dev_focus": 50,
           "remote_option": 90,
           "technology_stack": 75,
           "duration": 85,
           "occupancy_rate": 80,
           "language_fit": 70,
           "methodology_fit": 80,
-          "overall_relevance": 80
+          "consultant_job": true,
+          "freelance_job":true,
+          "overall_relevance": 70
         },
         "detailed_feedback": {
           "SAP_focus": "Das Projekt ist auf den Einsatz von SAP Technologie ausgelegt.",
+          "dev_focus": "Das Projekt enthält zwar Entwicklung aber auch hohe Anforderungen in der Beratung was nicht teil des Unternehmens-Portfolios ist.  ",
           "remote_option": "Das Projekt erlaubt Remote-Arbeit, was den Anforderungen entspricht.",
           "technology_stack": "Der Technologiestack passt gut zu dem Fähigkeiten Portfolio des Unternehmens .",
           "duration": "Mit einer Projektdauer von 6 Monaten ist es ausreichend lang.",
           "occupancy_rate": "Eine Auslastung von 80% ( bzw. 60 - 100%) pro Woche ist sehr gut.",
           "language_fit": "Die geforderten Sprachen werden im Unternehmens-Portfolio abgedeckt.",
           "methodology_fit": "Es werden keine Methoden erwähnt welche im Unternehmen nicht vorhanden sind.",
-          "overall_relevance": "Die Gesamtübereinstimmung ist hoch, da die meisten Anforderungen erfüllt werden."
+          "consultant_job": "Es wird Beratung im nicht geringen Anteil gefordert. Weswegen dies eine Beraterstelle und daher nicht relevant für uns ist.",
+          "freelance_job":"Es wird nichts von einer Arbeitnehmerüberlassung erwähnt. Daher wird von einer Freelancer Stelle ausgegangen.",
+          "overall_relevance": "Die Gesamtübereinstimmung ist mittel, viele Anforderungen werden erfüllt aber es sieht nicht nach einer reinen Entwicklerstelle aus."
         },
-        "job_match_percentage": 80,
+        "job_match_percentage": 0,
       }`
     },
     {
@@ -359,28 +371,30 @@ const getPrompt = (name) => {
       
       Das Anschreiben soll dabei in HTML formatiert sein und unter anderem eine Auflistung mit Aufzählungszeichen, der benötigten Skills enthalten und zu jedem Punkt kurz erörtern inwiefern der Bewerber diesen Punkt erfüllt, am besten mit einem passenden Projekt in der der Consultant schon ähnliches gemacht hat. 
       
-      Erwähne den Namen des Bewerbers maximal zwei mal im Anschreiben. Ansonsten schreibe nur "er" bzw. "sein". 
+      Erwähne den Namen des Bewerbers maximal zwei mal im Anschreiben. Ansonsten schreibe nur "er" / "sie" bzw. "sein" / "ihr". 
 
       Sei außerdem Bescheiden und übertreibe nicht zu stark mit dem Lob in den Formulierungen.
 
       Bewerbungen müssen stets auf Freelancerbasis erfolgen.
 
-      Wenn eine Selbsteinschätzung z.B. von 1 - 10 für Skills abgefragt wird sollst du diese nach eigenem Ermessen anhand des CVs vornehmen und im Anschreiben angeben.
+      Wenn eine Selbsteinschätzung z.B. von 1 - 10 für Skills in dem Jobangebot abgefragt wird sollst du diese nach eigenem Ermessen anhand des CVs vornehmen und im Anschreiben angeben.
 
-Wenn die Jobausschreibung auf Englisch formuliert ist dann soll auch das Anschreiben auf Englisch verfasst werden.
+Wenn die Jobausschreibung auf Englisch formuliert ist, dann soll auch das Anschreiben auf Englisch verfasst werden.
 
 Falls keine Kontaktperson verfügbar ist dann schreibe "Sehr geehrte Damen und Herren" in der Begrüßung.
 
       Der Stundensatz soll abhängig vom angebotenen Consultant sein und dabei dieser Tabelle mit Stundensätze folgen:
       Moritz Ruff: 150,00 EUR
       Lars Badura: 125,00 EUR
-      Dominik Kunzmann: 125,00 EUR
       Felix Stiffel: 125,00 EUR
       Rebekka Heckfuss: 125,00 EUR
-      Leon Tisch: 120,00 EUR
-      Christian Hansmann: 110,00 EUR
-      Tobias Donninger: 100,00 EUR
-      Kerim Aydin: 100,00 EUR
+      Leon Tisch: 125,00 EUR
+      Christian Hansmann: 120,00 EUR
+      Tobias Donninger: 110,00 EUR
+      Kerim Aydin: 110,00 EUR
+      Hassan Chahrour 100,00 EUR
+      Riman Houbbi 100,00 EUR
+      Patrick Schwendemann 100,00 EUR
 
       Das Anschreiben soll gut formatiert und als JSON im folgenden Format ausgeben werden.
 
@@ -863,9 +877,9 @@ Falls keine Kontaktperson verfügbar ist dann schreibe "Sehr geehrte Damen und H
         "contact_email": "a.freise@it-headfinder.de"
       }
       
-      Das generiertes Anschreiben als JSON in diesem Beispiel sollte so aussehen und stets den Link "https://crm.ruffconsult.de/meetings/anke-trindler/anke-rueckfragen" zur Terminvereinbarung enthalten  :
+      Das generiertes Anschreiben als JSON in diesem Beispiel sollte so aussehen:
       {
-        "cover_letter": "<html>\n<head>\n<style>\nbody {font-family: Arial, sans-serif;}\n</style>\n</head>\n<body>\n<p>Hallo Herr Freise,</p>\n<p>ich stelle Ihnen für die Ausschreibung Herrn Tobias Doninger vor. Er ist ein erfahrener Consulting Software Engineer mit umfangreicher Expertise in der Frontend-Entwicklung, insbesondere mit SAP UI5 und JavaScript.</p>\n<p>Er hat in den letzten Jahren in verschiedenen Projekten erfolgreich innovative Lösungen im Bereich SAP UI5 und Fiori entwickelt. Hier einige seiner wichtigsten Erfahrungen:</p>\n<ul>\n<li><strong>ProMinent GmbH:</strong> Entwicklung einer Scanner-App mit SAP UI5 und ABAP zur Erfassung der Lagerinhalte von SAP Lieferungen. Hier hat er sowohl das Frontend als auch das Backend entwickelt und die Konzeption der Applikation übernommen.</li>\n<li><strong>Walter AG:</strong> Erstellung einer BANF Freigabe Anwendung für Kunden mit SAP Fiori und JavaScript. Tobias war verantwortlich für die Frontend-Entwicklung und die Konzeption der Applikation.</li>\n<li><strong>komm.one:</strong> Fiori-Transformation kommunaler Software. In diesem Projekt hat Tobias die Konzeption und Design Thinking für das Redesign aller bestehenden und neuen Prozesse betreut.</li>\n</ul>\n<p>Darüber hinaus hat Herr Doninger ein starkes Interesse an neuen Technologien, einschließlich KI und AI, und freut sich darauf, diese in seinen Projekten zu integrieren. Sein innovativer Ansatz und seine Bereitschaft, über den Standard hinauszugehen, spiegeln sich in Projekten wie der Entwicklung einer Systemanalyseanwendung für SAP Systeme und der Plattform zur Fremdvergabe von Liefersendungen bei NeoCargo AG wider.</p>\n<p>Zusammengefasst erfüllt er die Anforderungen Ihrer Stellenausschreibung wie folgt:</p>\n<ul>\n<li><strong>Fundierte Kenntnisse in JavaScript, SAP UI5 und SAP Gateway (OData):</strong> Er hat in zahlreichen Projekten erfolgreich mit SAP UI5 und JavaScript gearbeitet und umfangreiche Kenntnisse in diesen Technologien erworben. Insbesondere hat er Erfahrung in der Entwicklung und Bereitstellung von OData Services, wie z.B. bei der Systemanalyseanwendung für SAP Systeme.</li>\n<li><strong>Erfahrung oder großes Interesse am Einsatz neuer Technologien (z.B. KI/AI):</strong> Er zeigt großes Interesse an der Integration neuer Technologien und hat Erfahrung im Einsatz von KI/AI in Projekten.</li>\n<li><strong>Lust auf neue Lösungen, die deutlich über den Standard hinausgehen:</strong> Seine Projekte demonstrieren seine Fähigkeit und Motivation, innovative und über den Standard hinausgehende Lösungen zu entwickeln.</li>\n<li><strong>Spaß an Teamarbeit und gegenseitigem Wissenstransfer im Projekt:</strong> Er schätzt die Teamarbeit und hat in verschiedenen Projekten aktiv am Wissenstransfer teilgenommen.</li>\n<li><strong>Gute Deutsch- und Englischkenntnisse:</strong> Er spricht fließend Deutsch und Englisch, was eine reibungslose Kommunikation im internationalen Umfeld gewährleistet.</li>\n</ul>\n<p>Für ein Interview kann er kurzfristig zur Verfügung stehen, seine Verfügbarkeit ist asap, liegt bei 100%. Sein Stundensatz Remote beträgt 95 EUR auf Freelancerbasis. Für Rückfragen zu Skills und Stundensatz, nutzen Sie gerne den folgenden Link um einen Termin mit unserem Vertriebsteam zu vereinbaren.\n\nhttps://crm.ruffconsult.de/meetings/anke-trindler/anke-rueckfragen\n\nAlternativ sind wir auch unter folgender Rufnummer für Sie erreichbar: +49 (0) 175 123 9938. Wir würden uns freuen, wenn Ihnen das Profil zusagt.</p>\n<p>Viele Grüße<br>Nina Berger</p>\n</body>\n</html>"
+        "cover_letter": "<html>\n<head>\n<style>\nbody {font-family: Arial, sans-serif;}\n</style>\n</head>\n<body>\n<p>Hallo Herr Freise,</p>\n<p>ich stelle Ihnen für die Ausschreibung Herrn Tobias Doninger vor. Er ist ein erfahrener Consulting Software Engineer mit umfangreicher Expertise in der Frontend-Entwicklung, insbesondere mit SAP UI5 und JavaScript.</p>\n<p>Er hat in den letzten Jahren in verschiedenen Projekten erfolgreich innovative Lösungen im Bereich SAP UI5 und Fiori entwickelt. Hier einige seiner wichtigsten Erfahrungen:</p>\n<ul>\n<li><strong>ProMinent GmbH:</strong> Entwicklung einer Scanner-App mit SAP UI5 und ABAP zur Erfassung der Lagerinhalte von SAP Lieferungen. Hier hat er sowohl das Frontend als auch das Backend entwickelt und die Konzeption der Applikation übernommen.</li>\n<li><strong>Walter AG:</strong> Erstellung einer BANF Freigabe Anwendung für Kunden mit SAP Fiori und JavaScript. Tobias war verantwortlich für die Frontend-Entwicklung und die Konzeption der Applikation.</li>\n<li><strong>komm.one:</strong> Fiori-Transformation kommunaler Software. In diesem Projekt hat Tobias die Konzeption und Design Thinking für das Redesign aller bestehenden und neuen Prozesse betreut.</li>\n</ul>\n<p>Darüber hinaus hat Herr Doninger ein starkes Interesse an neuen Technologien, einschließlich KI und AI, und freut sich darauf, diese in seinen Projekten zu integrieren. Sein innovativer Ansatz und seine Bereitschaft, über den Standard hinauszugehen, spiegeln sich in Projekten wie der Entwicklung einer Systemanalyseanwendung für SAP Systeme und der Plattform zur Fremdvergabe von Liefersendungen bei NeoCargo AG wider.</p>\n<p>Zusammengefasst erfüllt er die Anforderungen Ihrer Stellenausschreibung wie folgt:</p>\n<ul>\n<li><strong>Fundierte Kenntnisse in JavaScript, SAP UI5 und SAP Gateway (OData):</strong> Er hat in zahlreichen Projekten erfolgreich mit SAP UI5 und JavaScript gearbeitet und umfangreiche Kenntnisse in diesen Technologien erworben. Insbesondere hat er Erfahrung in der Entwicklung und Bereitstellung von OData Services, wie z.B. bei der Systemanalyseanwendung für SAP Systeme.</li>\n<li><strong>Erfahrung oder großes Interesse am Einsatz neuer Technologien (z.B. KI/AI):</strong> Er zeigt großes Interesse an der Integration neuer Technologien und hat Erfahrung im Einsatz von KI/AI in Projekten.</li>\n<li><strong>Lust auf neue Lösungen, die deutlich über den Standard hinausgehen:</strong> Seine Projekte demonstrieren seine Fähigkeit und Motivation, innovative und über den Standard hinausgehende Lösungen zu entwickeln.</li>\n<li><strong>Spaß an Teamarbeit und gegenseitigem Wissenstransfer im Projekt:</strong> Er schätzt die Teamarbeit und hat in verschiedenen Projekten aktiv am Wissenstransfer teilgenommen.</li>\n<li><strong>Gute Deutsch- und Englischkenntnisse:</strong> Er spricht fließend Deutsch und Englisch, was eine reibungslose Kommunikation im internationalen Umfeld gewährleistet.</li>\n</ul>\n<p>Für ein Interview kann er kurzfristig zur Verfügung stehen, seine Verfügbarkeit ist asap, liegt bei 100%. Sein Stundensatz Remote beträgt 110 EUR auf Freelancerbasis. Für Rückfragen zu Skills und Stundensatz, kontaktieren Sie uns gerne. Wir würden uns freuen, wenn Ihnen das Profil zusagt.</p>\n<p>Viele Grüße<br>Nina Berger</p>\n</body>\n</html>"
       }         
       `
     },
@@ -1689,7 +1703,8 @@ Falls keine Kontaktperson verfügbar ist dann schreibe "Sehr geehrte Damen und H
       name: "classify",
       prompt: `Klassifiziere ob es sich bei der Mail um einen der folgenden Fälle handelt.
 
-    Fall 1: Jobausschreibung/en mit einer/mehreren relevanten URLs zu Jobausschreibungen
+    Fall 1: Jobausschreibung/en als Liste mit einer/mehreren relevanten URLs zu Jobausschreibungen
+    Fall 2: Vollständige Jobausschreibung mit einer relevanten URL zur Jobausschreibung
     Fall 2: Jobausschreibung ohne relevante URL aber mit Link zum Posteingang
     Fall 3: Sonstige (keine Jobausschreibung)
     
@@ -1729,7 +1744,19 @@ Falls keine Kontaktperson verfügbar ist dann schreibe "Sehr geehrte Damen und H
     ---
     
     Beispiel 2:
-    E-Mail mit Jobausschreibung ohne URL (Fall 2):
+    E-Mail mit Jobausschreibung mit URL (Fall 2):
+    ---
+    Sehr geehrter Herr Mustermann,
+    
+    wir suchen für ein Projekt einen SAP-Berater. Start: ASAP, Laufzeit: 6 Monate, Ort: Remote. Anforderungen: SAP HANA, ABAP. Bitte senden Sie uns Ihren Lebenslauf an info@example.com.
+    Für weitere Informationen klicken Sie hier: https://www.freelancermap.de/nproj/2783064.html
+
+    Mit freundlichen Grüßen,
+    Beispiel Firma
+    ---
+
+    Beispiel 3:
+    E-Mail mit Jobausschreibung ohne URL (Fall 3):
     ---
     Sehr geehrter Herr Mustermann,
     
@@ -1739,8 +1766,8 @@ Falls keine Kontaktperson verfügbar ist dann schreibe "Sehr geehrte Damen und H
     Beispiel Firma
     ---
     
-    Beispiel 3:
-    Keine Jobausschreibung (Fall 3):
+    Beispiel 4:
+    Keine Jobausschreibung (Fall 4):
     ---
     Hallo Herr Mustermann,
     

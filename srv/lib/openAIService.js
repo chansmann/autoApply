@@ -19,12 +19,15 @@ const rateJobOffer = async (jobOfferText) => {
   const comparisonSchema = z.object({
     reasons: z.object({
       SAP_focus: z.number(),
+      dev_focus: z.number(),
       remote_option: z.number(),
       technology_stack: z.number(),
       duration: z.number(),
       occupancy_rate: z.number(),
       language_fit: z.number(),
       methodology_fit: z.number(),
+      consultant_job: z.boolean(),
+      freelance_job: z.boolean(),
       overall_relevance: z.number()
     }),
     detailed_feedback: z.object({
@@ -35,23 +38,25 @@ const rateJobOffer = async (jobOfferText) => {
       occupancy_rate: z.string(),
       language_fit: z.string(),
       methodology_fit: z.string(),
+      consultant_job: z.string(),
+      freelance_job: z.string(),
       overall_relevance: z.string()
     }),
     job_match_percentage: z.number()
   });
 
-  const completion = await openai.beta.chat.completions.parse({
+  const completion = await openai.chat.completions.create({
     messages: [
       { role: "system", content: getPrompt('rate') },
       { role: "user", content: jobOfferText }
     ],
     model: "gpt-4o",
-    max_tokens: 2500,
+    max_tokens: 4000,
     temperature: 0.2,
     response_format: zodResponseFormat(comparisonSchema, "comparison"),
   });
 
-  const response = completion.choices[0].message.parsed;
+  const response = JSON.parse(completion.choices[0].message.content);
 
   return response;
 };
@@ -87,7 +92,7 @@ const standardizeJobOffer = async (jobOfferText) => {
   });
 
   try {
-    const completion = await openai.beta.chat.completions.parse({
+    const completion = await openai.chat.completions.create({
       messages: [
         { role: "system", content: getPrompt('format') },
         { role: "user", content: jobOfferText }
@@ -98,7 +103,7 @@ const standardizeJobOffer = async (jobOfferText) => {
       temperature: 0.2,
     });
 
-    const response = completion.choices[0].message.parsed;
+    const response = JSON.parse(completion.choices[0].message.content);
 
     return response;
   } catch (error) {
@@ -144,7 +149,7 @@ const compareCVWithJob = async (cv, job) => {
     overall_match_percentage: z.number()
   });
 
-  const completion = await openai.beta.chat.completions.parse({
+  const completion = await openai.chat.completions.create({
     messages: [
       { role: "system", content: getPrompt('match') },
       { role: "user", content: `Consultant CV: ${JSON.stringify(cv, null, 2)}\n\nStellenausschreibung: ${JSON.stringify(job, null, 2)}` }
@@ -155,7 +160,7 @@ const compareCVWithJob = async (cv, job) => {
     temperature: 0.2,
   });
 
-  const response = completion.choices[0].message.parsed;
+  const response = JSON.parse(completion.choices[0].message.content);
 
   return response;
 };
@@ -170,7 +175,7 @@ const classifyEmail = async (emailText) => {
     ergebnis: z.number()
   });
 
-  const completion = await openai.beta.chat.completions.parse({
+  const completion = await openai.chat.completions.create({
     messages: [
       { role: "system", content: getPrompt('classify') },
       { role: "user", content: emailText }
@@ -181,7 +186,7 @@ const classifyEmail = async (emailText) => {
     response_format: zodResponseFormat(emailClassificationSchema, "email_classification"),
   });
 
-  const response = completion.choices[0].message.parsed;
+  const response = JSON.parse(completion.choices[0].message.content);
 
   return response;
 };
@@ -191,18 +196,18 @@ const generateCoverLetter = async (cv, standardizedJobOffer) => {
     cover_letter: z.string()
   });
 
-  const completion = await openai.beta.chat.completions.parse({
+  const completion = await openai.chat.completions.create({
     messages: [
       { role: "system", content: getPrompt('coverletter') },
       { role: "user", content: `Consultant CV: ${JSON.stringify(cv, null, 2)}\n\nStellenausschreibung: ${JSON.stringify(standardizedJobOffer, null, 2)}` }
     ],
     model: "gpt-4o",
-    max_tokens: 2000,
+    max_tokens: 10000,
     temperature: 0.2,
     response_format: zodResponseFormat(coverLetter, "cover_letter"),
   });
 
-  const response = completion.choices[0].message.parsed;
+  const response = JSON.parse(completion.choices[0].message.content);
 
   return response;
 };
