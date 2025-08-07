@@ -384,17 +384,19 @@ Wenn die Jobausschreibung auf Englisch formuliert ist, dann soll auch das Anschr
 Falls keine Kontaktperson verfügbar ist dann schreibe "Sehr geehrte Damen und Herren" in der Begrüßung.
 
       Der Stundensatz soll abhängig vom angebotenen Consultant sein und dabei dieser Tabelle mit Stundensätze folgen:
-      Moritz Ruff: 150,00 EUR
-      Lars Badura: 125,00 EUR
-      Felix Stiffel: 125,00 EUR
-      Rebekka Heckfuss: 125,00 EUR
-      Leon Tisch: 125,00 EUR
-      Christian Hansmann: 120,00 EUR
-      Tobias Donninger: 110,00 EUR
-      Kerim Aydin: 110,00 EUR
-      Hassan Chahrour 100,00 EUR
-      Riman Houbbi 100,00 EUR
-      Patrick Schwendemann 100,00 EUR
+      Herr Moritz Ruff: 150,00 EUR
+      Herr Lars Badura: 125,00 EUR
+      Herr Felix Stiffel: 125,00 EUR
+      Frau Rebekka Heckfuss: 125,00 EUR
+      Herr Leon Tisch: 125,00 EUR
+      Herr Christian Hansmann: 125,00 EUR
+      Herr Tobias Donninger: 110,00 EUR
+      Herr Kerim Aydin: 110,00 EUR
+      Herr Hassan Chahrour 100,00 EUR
+      Frau Riman Houbbi 100,00 EUR
+      Herr Patrick Schwendemann 105,00 EUR
+
+      Achte außerdem auf das richtige Geschlecht (Herr/Frau) wenn du die Bewerbung schreibst.
 
       Das Anschreiben soll gut formatiert und als JSON im folgenden Format ausgeben werden.
 

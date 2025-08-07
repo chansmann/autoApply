@@ -15,11 +15,26 @@ File or Folder | Purpose
 
 ## Next Steps
 
+- Create a Path /scripts/renew_cf_token.sh
+- Put following content inside
+
+```bash
+#!/bin/bash
+
+# URL Ihrer Cloud Foundry API
+CF_API="https://api.cf.eu10.hana.ondemand.com"
+# Ihre Anmeldedaten
+CF_USERNAME="<Your Username on BTP>"
+CF_PASSWORD="<Your Password on BTP>"
+CF_ORG="ruff_consult_rcaws"
+CF_SPACE="employeeprofile-prod"
+
+# Anmeldung bei Cloud Foundry
+cf login -a $CF_API -u $CF_USERNAME -p $CF_PASSWORD -o $CF_ORG -s $CF_SPACE
+```
 - Run `./scripts/renew_cf_token.sh` to login to cloudfoundry.
 
-- Open a new terminal and run `cds watch`
-- (in VS Code simply choose _**Terminal** > Run Task > cds watch_)
-- Start adding content, for example, a [db/schema.cds](db/schema.cds).
+- Create a `.env` file like shown in `.env.example`. You can get all API-Keys and Login Data from 1Password Vault ProjektGPT
 
 ## Deoployment
 - mbt build -t gen
@@ -30,4 +45,4 @@ File or Folder | Purpose
 
 ## Learn More
 
-Learn more at https://cap.cloud.sap/docs/get-started/.
+Learn more at https://cap.cloud.sap/docs/get-started/

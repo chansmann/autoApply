@@ -3,7 +3,7 @@ require('isomorphic-fetch');
 const { getAccessToken } = require('./auth');
 const { getConsultantPDF, getConsultantWordDocx } = require('./fileReceiver');
 
-const createDraftEmailWithAttachment = async (to, subject, htmlContent, pdfBase64, docxBase64, fileName, jobOfferText = '', job_match_percentage) => {
+const createDraftEmailWithAttachment = async (to, subject, htmlContent, jobOfferText = '', job_match_percentage) => {
   const accessToken = await getAccessToken();
 
   const client = Client.init({
@@ -48,7 +48,7 @@ const createDraftEmailWithAttachment = async (to, subject, htmlContent, pdfBase6
           address: 'nina.berger@ruffconsult.de'
         }
       }
-    ],
+    ]/* ,
     attachments: [
       {
         '@odata.type': '#microsoft.graph.fileAttachment',
@@ -62,7 +62,7 @@ const createDraftEmailWithAttachment = async (to, subject, htmlContent, pdfBase6
         contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
         contentBytes: docxBase64
       }
-    ]
+    ] */
   };
 
   // Create a draft message
@@ -93,21 +93,21 @@ const sendEmailWithCV = async (employeeID, recipientEmail, emailSubject, emailCo
 
   try {
     // 1. Abrufen des PDFs
-    let pdfBase64 = await getConsultantPDF(employeeID);
-    let docxBase64 = await getConsultantWordDocx(employeeID);
+    //let pdfBase64 = await getConsultantPDF(employeeID);
+    //let docxBase64 = await getConsultantWordDocx(employeeID);
 
-    if (pdfBase64 == null || docxBase64 == null) {
-      throw new Error('PDF oder DOCX konnten nicht abgerufen werden.');
-    }
+    // if (pdfBase64 == null || docxBase64 == null) {
+    //  throw new Error('PDF oder DOCX konnten nicht abgerufen werden.');
+    // }
 
     // 2. Erstellen des Dateinamens
-    const fileName = `Projektprofil_${new Date().toISOString().split('T')[0]}`;
+    /* const fileName = `Projektprofil_${new Date().toISOString().split('T')[0]}`; */
 
     // 3. Draft mit Anhang erstellen
-    const draftId = await createDraftEmailWithAttachment(recipientEmail, emailSubject, emailContent, pdfBase64, docxBase64, fileName, jobOfferText, job_match_percentage);
+    const draftId = await createDraftEmailWithAttachment(recipientEmail, emailSubject, emailContent, jobOfferText, job_match_percentage);
 
-    pdfBase64 = null;
-    docxBase64 = null;
+    // pdfBase64 = null;
+    // docxBase64 = null;
 
     if (recipientEmail != 'nina.berger@ruffconsult.de') {
       // 4. Versenden der Mail

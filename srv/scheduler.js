@@ -72,7 +72,7 @@ const isDuplicateJobTitle = (title) => {
   // Füge den neuen Hash zur Liste hinzu
   recentJobHashes.push(hash);
 
-  // Entferne den ältesten Hash, wenn die Liste mehr als 20 Einträge hat
+  // Entferne den ältesten Hash, wenn die Liste mehr als 200 Einträge hat
   if (recentJobHashes.length > 200) {
     recentJobHashes.shift();
   }
@@ -175,12 +175,14 @@ const processJobOffer = async (jobOfferText, originalJobOffer, testing = false, 
       console.log(`Neuer Kontakt mit der ID ${contactId} für die E-Mail ${standardizedJobOffer.contact_email} erstellt.`);
     }
 
+    let additionalNotes;
+
     //Dealnotiz mit ursprünglichem Jobangebot und Link zur Onlineausschreibung erstlelen
     if (url) {
-      jobOfferText = jobOfferText + "\n\nUrsprüngliches <a href=" + url + ">Jobangebot.</a>";
+      additionalNotes = additionalNotes + "\n\nUrsprüngliches <a href=" + url + ">Jobangebot.</a>";
     }
     else {
-      jobOfferText = jobOfferText + "\n\nZu dem Jobangebot ist keine Online Stellenausschreibung vorhanden.";
+      additionalNotes = additionalNotes + "\n\nZu dem Jobangebot ist keine Online Stellenausschreibung vorhanden.";
     }
     const noteId = await createDealNote(jobOfferText);
 
@@ -237,10 +239,10 @@ const processJobOffer = async (jobOfferText, originalJobOffer, testing = false, 
       console.error(`Fehler beim Erstellen des Deals ${standardizedJobOffer.title}.`);
     } else {
       console.log(`Deal mit der ID ${deal.id} mit dem Titel ${standardizedJobOffer.title} erstellt. Deal Stage ist auf "Deal erstellt".`);
-      jobOfferText = jobOfferText + `\n\nLink-zum <a href="https://app-eu1.hubspot.com/contacts/144590704/record/0-3/${deal.id}/">Hubspot Deal</a>.`
+      additionalNotes = additionalNotes + `\n\nLink-zum <a href="https://app-eu1.hubspot.com/contacts/144590704/record/0-3/${deal.id}/">Hubspot Deal</a>.`
     }
 
-
+    jobOfferText = jobOfferText + additionalNotes;
 
     // Weiterverarbeitung basierend auf dem Matching-Ergebnis
     for (const match of bestMatches) {
@@ -254,6 +256,7 @@ const processJobOffer = async (jobOfferText, originalJobOffer, testing = false, 
 
       const coverLetter = await generateCoverLetter(match.cv, standardizedJobOffer);
 
+      coverLetter.cover_letter = coverLetter.cover_letter + `\n\nLink-zum aktuellen <a href="https://expert.ruffconsult.de/index.html?employeeID=${match.cv.employee_ID}&objectID=${deal.id}">Mitarbeiter Profil</a>.`
 
       try {
         await sendEmailWithCV(
@@ -375,8 +378,9 @@ module.exports = {
  */
 async function processUrls(urls, results, testing = false) {
   for (const urlObj of urls) {
+    let jobOffer;
     try {
-      const jobOffer = await fetchJobOfferFromURL(urlObj.url);
+      jobOffer = await fetchJobOfferFromURL(urlObj.url);
     }
     catch (error) {
       console.error('Fehler beim Scrappen des Jobangebots:', error);
@@ -392,6 +396,7 @@ async function processUrls(urls, results, testing = false) {
     if (result) {
       results.push(result);
     }
+
   }
 }
 

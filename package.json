@@ -7,13 +7,11 @@
   "private": true,
   "dependencies": {
     "@azure/msal-node": "^2.12.0",
-    "@cap-js-community/odata-v2-adapter": "^1.13.1",
+    "@cap-js/hana": "^2.1.2",
     "@hubspot/api-client": "^11.1.0",
     "@microsoft/microsoft-graph-client": "^3.0.7",
-    "@sap/cds": "^7",
-    "@sap/cds-hana": "^2",
-    "@sap/cds-odata-v2-adapter-proxy": "^1.9.7",
-    "@sap/hana-client": "^2.21.28",
+    "@sap/cds": "^9",
+    "@sap/cds-odata-v2-adapter-proxy": "^1.9.8",
     "@sap/xssec": "^4.2.1",
     "axios": "^1.7.5",
     "cheerio": "^1.0.0-rc.12",
@@ -27,8 +25,8 @@
     "zod": "^3.23.8"
   },
   "devDependencies": {
-    "@cap-js/sqlite": "^1.7.3",
-    "@sap/cds-dk": "^7.9.7",
+    "@cap-js/sqlite": "^2.0.2",
+    "@sap/cds-dk": "9.1.1",
     "@sap/eslint-plugin-cds": "^3",
     "eslint": "^9"
   },
